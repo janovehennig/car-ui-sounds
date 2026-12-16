@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirm and cancel sound concepts</title>
+<meta name="description" content="Audition page for confirm and cancel sound concepts for an electric car interface, played from a mock in-car dialog.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* A review bench. Left: one dark car display with a live dialog. Right: taste switch, concept tabs, one brief panel.
+   Everything shown comes from sounds.json: edit that file to add, remove or replace tastes, concepts and sounds. */
+:root{
+  --paper:#f1f2f0; --panel:#ffffff; --ink:#1c2226; --muted:#5d686f; --line:#d5d9d8;
+  --cool:#0d7f94; --warm:#a85a1c; --accent:var(--cool); --on-accent:#ffffff;
+  --screen:#0e1418; --screen-2:#18222a; --screen-ink:#e8eef1; --screen-muted:#8fa0aa;
+  --display:"Barlow Semi Condensed","Arial Narrow",sans-serif; --body:"Figtree",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+  --paper:#12171a; --panel:#1a2125; --ink:#e6ecee; --muted:#96a3aa; --line:#2c373d; --cool:#4fc3d6; --warm:#e39a57; --on-accent:#08161b;}}
+:root[data-theme="dark"]{color-scheme:dark;
+  --paper:#12171a; --panel:#1a2125; --ink:#e6ecee; --muted:#96a3aa; --line:#2c373d; --cool:#4fc3d6; --warm:#e39a57; --on-accent:#08161b;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 48px;display:flex;flex-direction:column;gap:24px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.head{display:flex;flex-direction:column;gap:6px}
+.head h1{font-size:34px;line-height:1.1}
+.head p{margin:0;color:var(--muted);max-width:68ch}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
+kbd{font:500 12px var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--panel);color:var(--ink)}
+
+.bench{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:860px){.bench{grid-template-columns:1fr}}
+.stage{display:flex;flex-direction:column;gap:12px}
+.screen{background:linear-gradient(160deg,var(--screen-2),var(--screen) 60%);color:var(--screen-ink);border-radius:22px;border:8px solid #05080a;
+  box-shadow:0 18px 40px -22px rgba(0,0,0,.55);aspect-ratio:16/10;min-height:340px;display:flex;flex-direction:column;overflow:hidden;font-family:var(--display)}
+.status{display:flex;justify-content:space-between;gap:12px;padding:12px 18px;font-size:15px;color:var(--screen-muted);font-variant-numeric:tabular-nums}
+.status b{color:var(--screen-ink);font-weight:500}
+.mid{flex:1;display:grid;place-items:center;padding:8px 18px 22px}
+.dialog{width:min(100%,430px);background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);padding:22px;display:flex;flex-direction:column;gap:14px;
+  border-radius:6px;transition:transform .18s ease,opacity .18s ease,border-radius .25s ease}
+body[data-shape="round"] .dialog{border-radius:26px}
+.dialog h2{font-size:25px;line-height:1.15;font-weight:600}
+.dialog p{margin:0;font:400 15px/1.45 var(--body);color:var(--screen-muted)}
+.gauge{height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden}
+.gauge i{display:block;height:100%;width:80%;background:var(--screen-accent,var(--accent));border-radius:inherit;transition:width .35s ease}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.btns button{height:58px;font:600 19px var(--display);letter-spacing:.02em;border-radius:4px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:var(--screen-ink);
+  transition:transform .08s ease,background .15s ease,border-radius .25s ease}
+body[data-shape="round"] .btns button{border-radius:29px}
+.btns button:active{transform:scale(.97)}
+.btns .ok{background:var(--screen-accent,var(--accent));border-color:var(--screen-accent,var(--accent));color:var(--on-screen-accent,#06141a)}
+.btns button:focus-visible{outline-color:#fff}
+.dialog.is-ok{transform:scale(1.02)}
+.dialog.is-no{transform:translateY(8px);opacity:.55}
+.toast{min-height:22px;font:500 15px var(--body);color:var(--screen-ink)}
+.toast.no{color:var(--screen-muted)}
+.under{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;font-size:14px;color:var(--muted)}
+.under code{font:500 13px ui-monospace,Menlo,monospace;color:var(--ink);overflow-wrap:anywhere}
+.vol{display:flex;align-items:center;gap:8px}
+.vol input{accent-color:var(--accent);width:130px}
+.err{color:#b3261e;font-weight:500}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{color:#ff8a80}}
+:root[data-theme="dark"] .err{color:#ff8a80}
+
+.pick{display:flex;flex-direction:column;gap:14px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:transparent;padding:11px 10px;font:600 17px var(--display);color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 8px;background:var(--panel);border:1px solid var(--line);border-bottom:3px solid var(--line);border-radius:8px;min-width:0}
+.tab .num{font:600 13px/1 var(--display);color:var(--muted);font-variant-numeric:tabular-nums}
+.tab .nm{font:600 17px/1.15 var(--display);overflow-wrap:anywhere;text-align:center}
+.tab[aria-selected="true"]{border-color:var(--accent);border-bottom-color:var(--accent)}
+.tab[aria-selected="true"] .num,.tab[aria-selected="true"] .nm{color:var(--accent)}
+.brief{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.brief h3{font-size:24px;line-height:1.15}
+.brief .why{margin:0;color:var(--muted);font-size:15.5px;max-width:60ch}
+.det{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:460px){.det{grid-template-columns:1fr}}
+.mini{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);border-radius:6px;background:transparent;padding:11px 12px;font-size:14.5px;line-height:1.35}
+.mini:hover:not(:disabled){border-color:var(--accent)}
+.mini:disabled{cursor:not-allowed;opacity:.6}
+.mini b{font:600 15px var(--display);letter-spacing:.03em;text-transform:uppercase;color:var(--accent)}
+.mini small{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+.notes{border-top:1px solid var(--line);padding-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 28px;font-size:14.5px;color:var(--muted)}
+.notes h2{font-size:17px;color:var(--ink);margin-bottom:4px}
+.notes p{margin:0}
+</style>
+</head>
+<body data-shape="sharp">
+<div class="wrap">
+
+<header class="head">
+  <h1 id="title">Confirm and cancel sound concepts</h1>
+  <p id="intro"></p>
+  <div class="keys"><span><kbd>Enter</kbd> confirm</span><span><kbd>Esc</kbd> cancel</span><span><kbd>1</kbd> to <kbd>9</kbd> concept</span><span><kbd>T</kbd> next taste</span></div>
+</header>
+
+<div class="bench">
+  <section class="stage" aria-label="Car display">
+    <div class="screen">
+      <div class="status"><span><b>09:41</b></span><span>Sample screen</span><span><b>21 °C</b> · <b>312 km</b></span></div>
+      <div class="mid">
+        <div class="dialog" id="dialog">
+          <h2 id="dlg-q"></h2>
+          <p id="dlg-b"></p>
+          <div class="gauge"><i id="gauge"></i></div>
+          <div class="btns">
+            <button type="button" id="btn-cancel">Cancel</button>
+            <button type="button" class="ok" id="btn-confirm">Confirm</button>
+          </div>
+          <div class="toast" id="toast" aria-live="polite">Press a button to hear the selected concept.</div>
+        </div>
+      </div>
+    </div>
+    <div class="under">
+      <span>Last played: <code id="last">none yet</code></span>
+      <label class="vol" for="vol">Volume <input type="range" id="vol" min="0" max="100" value="70"></label>
+    </div>
+    <div class="under"><span id="loadmsg">Loading sounds…</span></div>
+  </section>
+
+  <section class="pick" aria-label="Concepts">
+    <div class="seg" id="seg" role="group" aria-label="Taste"></div>
+    <div class="tabs" id="tabs" role="tablist" aria-label="Concept"></div>
+    <div class="brief" id="brief" role="tabpanel"></div>
+  </section>
+</div>
+
+<footer class="notes" id="notes"></footer>
+</div>
+
+<script>
+/* All content comes from sounds.json (same folder). See README.md for its format. */
+const CONFIG_URL = "sounds.json";
+const ROLES = ["cancel", "confirm"];
+const IDLE = "Press a button to hear the selected concept.";
+const $ = id => document.getElementById(id);
+let cfg = null, taste = 0, current = 0, ctx = null, master = null, resetTimer = 0;
+const sounds = {};   // file path -> {state:"loading"|"ready"|"missing", raw, buffer, ms20, centroid}
+
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
+function concepts(){ return (cfg.tastes[taste] && cfg.tastes[taste].concepts) || []; }
+function entry(c, role){ const s = c && c[role]; return s ? (typeof s === "string" ? {file: s} : s) : null; }
+
+/* ---------- loading and measuring ---------- */
+async function boot(){
+  try{
+    const r = await fetch(CONFIG_URL, {cache: "no-cache"});
+    if(!r.ok) throw new Error(CONFIG_URL + " was not found (HTTP " + r.status + ").");
+    try{ cfg = JSON.parse(await r.text()); }
+    catch(e){ throw new Error(CONFIG_URL + " is not valid JSON: " + e.message); }
+    if(!cfg.tastes || !cfg.tastes.length) throw new Error(CONFIG_URL + " lists no tastes.");
+  }catch(e){
+    $("loadmsg").innerHTML = ""; $("loadmsg").appendChild(el("span", "err", e.message)); return;
+  }
+  renderStatic(); render();
+  const files = new Set();
+  cfg.tastes.forEach(t => (t.concepts || []).forEach(c => ROLES.forEach(r => { const s = entry(c, r); if(s && s.file) files.add(s.file); })));
+  let off = null;
+  try{ off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 48000); }catch(e){}
+  await Promise.all([...files].map(f => loadOne(f, off)));
+  const missing = [...files].filter(f => sounds[f].state === "missing");
+  const msg = $("loadmsg"); msg.innerHTML = "";
+  msg.appendChild(el("span", missing.length ? "err" : "", missing.length
+    ? `${files.size - missing.length} of ${files.size} sounds loaded. Not found or unreadable: ${missing.join(", ")}`
+    : `${files.size} sounds ready.`));
+  render();
+}
+async function loadOne(file, off){
+  const s = sounds[file] = {state: "loading"};
+  try{
+    const r = await fetch(file, {cache: "no-cache"});
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    s.raw = await r.arrayBuffer();
+    if(off){ try{ s.buffer = await off.decodeAudioData(s.raw.slice(0)); measure(s); }catch(e){ if(e && e.name === "EncodingError") throw e; } }
+    s.state = "ready";
+  }catch(e){ s.state = "missing"; }
+}
+function measure(s){
+  const b = s.buffer, n = b.length, x = new Float32Array(n);
+  for(let ch = 0; ch < b.numberOfChannels; ch++){ const d = b.getChannelData(ch); for(let i = 0; i < n; i++) x[i] += d[i] / b.numberOfChannels; }
+  let peak = 0; for(let i = 0; i < n; i++){ const a = Math.abs(x[i]); if(a > peak) peak = a; }
+  if(!peak) return;
+  let last = 0; for(let i = n - 1; i >= 0; i--){ if(Math.abs(x[i]) > 0.1 * peak){ last = i; break; } }
+  s.ms20 = Math.round(last / b.sampleRate * 1000);
+  // spectral centre: power-weighted mean frequency from one FFT over the whole sample (up to 2^16 points)
+  let N = 1; while(N < n && N < 65536) N <<= 1;
+  const re = new Float32Array(N), im = new Float32Array(N); re.set(x.subarray(0, Math.min(n, N)));
+  for(let i = 1, j = 0; i < N; i++){ let bit = N >> 1; for(; j & bit; bit >>= 1) j ^= bit; j ^= bit; if(i < j){ const t = re[i]; re[i] = re[j]; re[j] = t; } }
+  for(let len = 2; len <= N; len <<= 1){
+    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for(let i = 0; i < N; i += len){ let cr = 1, ci = 0;
+      for(let k = 0; k < len / 2; k++){ const a = i + k, c = a + len / 2, tr = re[c] * cr - im[c] * ci, ti = re[c] * ci + im[c] * cr;
+        re[c] = re[a] - tr; im[c] = im[a] - ti; re[a] += tr; im[a] += ti; const ncr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = ncr; } } }
+  let num = 0, den = 0; for(let k = 1; k < N / 2; k++){ const p = re[k] * re[k] + im[k] * im[k]; num += p * k * b.sampleRate / N; den += p; }
+  if(den) s.centroid = num / den;
+}
+function meta(file){
+  const s = sounds[file]; if(!s || s.state === "loading") return "loading…";
+  if(s.state === "missing") return "File not found: " + file;
+  const parts = []; if(s.ms20 != null) parts.push(s.ms20 + " ms"); if(s.centroid) parts.push("centre " + (s.centroid / 1000).toFixed(1) + " kHz");
+  return parts.join(" · ");
+}
+
+/* ---------- playback ---------- */
+function setVol(){ if(master) master.gain.value = Math.pow($("vol").value / 100, 2); }
+async function play(c, role){
+  const e = entry(c, role); if(!e || !e.file){ $("last").textContent = "no " + role + " sound set"; return; }
+  const s = sounds[e.file]; if(!s || s.state !== "ready"){ $("last").textContent = e.file + " (not loaded)"; return; }
+  try{
+    if(!ctx){ ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.connect(ctx.destination); setVol(); }
+    if(ctx.state === "suspended") await ctx.resume();
+    if(!s.buffer){ s.buffer = await ctx.decodeAudioData(s.raw.slice(0)); measure(s); render(); }
+    const src = ctx.createBufferSource(), g = ctx.createGain();
+    g.gain.value = Math.pow(10, (Number(e.gain_db) || 0) / 20);
+    src.buffer = s.buffer; src.connect(g); g.connect(master); src.start();
+    $("last").textContent = e.file;
+  }catch(err){ $("loadmsg").innerHTML = ""; $("loadmsg").appendChild(el("span", "err", "This browser could not play " + e.file + ". Click the page once and try again, or check the file format.")); }
+}
+function press(role){
+  const c = concepts()[current]; play(c, role);
+  const d = $("dialog"), toast = $("toast"), dlg = cfg.dialog || {};
+  clearTimeout(resetTimer);
+  d.classList.remove("is-ok", "is-no"); void d.offsetWidth;
+  d.classList.add(role === "confirm" ? "is-ok" : "is-no");
+  toast.className = "toast" + (role === "cancel" ? " no" : "");
+  toast.textContent = role === "confirm" ? (dlg.confirmed || "Confirmed.") : (dlg.cancelled || "Cancelled.");
+  $("gauge").style.width = role === "confirm" ? "80%" : "100%";
+  resetTimer = setTimeout(() => { d.classList.remove("is-ok", "is-no"); toast.className = "toast"; toast.textContent = IDLE; $("gauge").style.width = "80%"; }, 1400);
+}
+
+/* ---------- rendering ---------- */
+function luminance(hex){ const m = /^#?([0-9a-f]{6})$/i.exec(hex || ""); if(!m) return null; const v = parseInt(m[1], 16);
+  const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(v >> 16) + 0.7152 * f((v >> 8) & 255) + 0.0722 * f(v & 255); }
+function applyTaste(){
+  const t = cfg.tastes[taste], st = document.body.style, a = t.accent || (taste % 2 ? "warm" : "cool");
+  document.body.dataset.shape = t.shape === "round" ? "round" : "sharp";
+  ["--accent", "--on-accent", "--screen-accent", "--on-screen-accent"].forEach(p => st.removeProperty(p));
+  if(a === "cool" || a === "warm"){ st.setProperty("--accent", `var(--${a})`); st.setProperty("--screen-accent", a === "cool" ? "#4fc3d6" : "#e39a57"); }
+  else { const L = luminance(a); if(L != null){ const on = L > 0.4 ? "#10161a" : "#ffffff";
+      st.setProperty("--accent", a); st.setProperty("--on-accent", on); st.setProperty("--screen-accent", a); st.setProperty("--on-screen-accent", on); } }
+}
+function renderStatic(){
+  if(cfg.title){ $("title").textContent = cfg.title; document.title = cfg.title; }
+  $("intro").textContent = cfg.intro || "";
+  const dlg = cfg.dialog || {}; $("dlg-q").textContent = dlg.question || "Apply this change?"; $("dlg-b").textContent = dlg.body || "";
+  const notes = $("notes"); notes.innerHTML = "";
+  (cfg.notes || []).forEach(n => { const d = el("div"); d.appendChild(el("h2", "", n.title)); d.appendChild(el("p", "", n.text)); notes.appendChild(d); });
+  notes.hidden = !(cfg.notes || []).length;
+}
+function render(){
+  if(!cfg) return;
+  if(taste >= cfg.tastes.length) taste = 0;
+  const list = concepts(); if(current >= list.length) current = 0;
+  applyTaste();
+  const seg = $("seg"); seg.innerHTML = ""; seg.hidden = cfg.tastes.length < 2;
+  cfg.tastes.forEach((t, i) => { const b = el("button", "", t.label || "Taste " + (i + 1)); b.type = "button"; b.setAttribute("aria-pressed", i === taste);
+    b.addEventListener("click", () => { taste = i; render(); }); seg.appendChild(b); });
+  const tabs = $("tabs"); tabs.innerHTML = "";
+  list.forEach((c, i) => { const tb = el("button", "tab"); tb.type = "button"; tb.setAttribute("role", "tab"); tb.setAttribute("aria-selected", i === current);
+    tb.appendChild(el("span", "num", i + 1)); tb.appendChild(el("span", "nm", c.name || "Concept " + (i + 1)));
+    tb.addEventListener("click", () => { current = i; render(); }); tabs.appendChild(tb); });
+  const brief = $("brief"); brief.innerHTML = "";
+  const c = list[current];
+  if(!c){ brief.appendChild(el("p", "why", "This taste has no concepts yet. Add some in sounds.json.")); return; }
+  brief.appendChild(el("h3", "", `${current + 1} ${c.name || "Concept"}`));
+  if(c.idea) brief.appendChild(el("p", "why", c.idea));
+  const det = el("div", "det");
+  ROLES.forEach(role => { const e = entry(c, role), b = el("button", "mini"); b.type = "button";
+    b.appendChild(el("b", "", "▶ " + role));
+    if(!e || !e.file){ b.appendChild(el("span", "", "No sound set")); b.disabled = true; }
+    else { if(e.note) b.appendChild(el("span", "", e.note)); b.appendChild(el("small", "", meta(e.file)));
+      b.disabled = !!(sounds[e.file] && sounds[e.file].state === "missing");
+      b.setAttribute("aria-label", `Play ${c.name || ""} ${role}`); b.addEventListener("click", () => play(c, role)); }
+    det.appendChild(b); });
+  brief.appendChild(det);
+}
+
+$("btn-confirm").addEventListener("click", () => cfg && press("confirm"));
+$("btn-cancel").addEventListener("click", () => cfg && press("cancel"));
+$("vol").addEventListener("input", setVol);
+document.addEventListener("keydown", e => {
+  if(!cfg || e.target.tagName === "INPUT" || e.metaKey || e.ctrlKey || e.altKey) return;
+  if(e.key === "Enter" && e.target.tagName !== "BUTTON"){ e.preventDefault(); press("confirm"); }
+  else if(e.key === "Escape"){ e.preventDefault(); press("cancel"); }
+  else if(e.key >= "1" && e.key <= "9" && +e.key <= concepts().length){ current = +e.key - 1; render(); }
+  else if(e.key === "t" || e.key === "T"){ taste = (taste + 1) % cfg.tastes.length; render(); }
+});
+boot();
+</script>
+</body>
+</html>

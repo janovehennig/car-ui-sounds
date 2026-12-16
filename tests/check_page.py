@@ -1,0 +1,176 @@
+"""The pre-push checks for the page, as one script.
+
+Run:  .venv/bin/python tests/check_page.py
+
+Serves a copy of the site from a subfolder (as GitHub Pages does) and opens it in
+headless Chromium at 1200 px:
+  1. default config: every sound loads; page measurements match Python's
+  2. extended config: sixth concept, third taste with hex accent, a missing file,
+     a confirm-only concept
+  3. truncated sounds.json: error shown with line and column
+Screenshots go to tests/out/. Exit code 0 means all checks passed.
+"""
+import functools, http.server, json, shutil, socket, sys, tempfile, threading, wave
+from pathlib import Path
+
+import numpy as np
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "tests" / "out"
+SITE_FILES = ["index.html", "sounds.json", ".nojekyll", "sounds"]
+SUB = "ev-ui-sound-concepts"
+failures = []
+
+
+def check(ok, label):
+    print(("  ok    " if ok else "  FAIL  ") + label)
+    if not ok:
+        failures.append(label)
+
+
+# ---------- reference measurements (same maths as measure() in index.html) ----------
+def py_measure(path):
+    with wave.open(str(path)) as w:
+        sr, ch, sw, n = w.getframerate(), w.getnchannels(), w.getsampwidth(), w.getnframes()
+        raw = w.readframes(n)
+    if sw != 2:
+        return None
+    x = np.frombuffer(raw, "<i2").astype(np.float64).reshape(-1, ch).mean(axis=1) / 32768
+    peak = np.abs(x).max()
+    above = np.nonzero(np.abs(x) > 0.1 * peak)[0]
+    ms20 = round(above[-1] / sr * 1000)
+    N = 1
+    while N < len(x) and N < 65536:
+        N <<= 1
+    p = np.abs(np.fft.fft(x[:N], N)) ** 2
+    k = np.arange(1, N // 2)
+    centroid = (p[k] * k * sr / N).sum() / p[k].sum()
+    return ms20, centroid
+
+
+# ---------- serving ----------
+def make_site(tmp, name, mutate=None):
+    root = Path(tmp) / name
+    site = root / SUB
+    site.mkdir(parents=True)
+    for f in SITE_FILES:
+        src = ROOT / f
+        (shutil.copytree if src.is_dir() else shutil.copy)(src, site / f)
+    if mutate:
+        mutate(site)
+    return root
+
+
+def serve(root):
+    s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+    handler = functools.partial(QuietHandler, directory=str(root))
+    httpd = Server(("127.0.0.1", port), handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd, f"http://127.0.0.1:{port}/{SUB}/"
+
+
+class Server(http.server.ThreadingHTTPServer):
+    # The default backlog of 5 makes Chromium's parallel sound fetches fail at random
+    # with ERR_CONNECTION_RESET on macOS. Not a page bug; GitHub Pages is unaffected.
+    request_queue_size = 64
+
+
+class QuietHandler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def open_page(browser, url, shot):
+    page = browser.new_page(viewport={"width": 1200, "height": 900})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(url)
+    page.wait_for_function(
+        "() => !document.getElementById('loadmsg').textContent.startsWith('Loading')", timeout=20000)
+    page.wait_for_timeout(300)
+    page.screenshot(path=str(OUT / shot), full_page=True)
+    return page, errors
+
+
+# ---------- config variants ----------
+def extended(site):
+    cfg = json.loads((site / "sounds.json").read_text())
+    fut, org = cfg["tastes"]
+    fut["concepts"].append({"name": "Extra", "idea": "Sixth concept.",
+                            "confirm": "sounds/futuristic_1_step_confirm.wav",
+                            "cancel": "sounds/does_not_exist.wav"})
+    cfg["tastes"].append({"label": "Hybrid", "accent": "#7a4fd0", "shape": "round",
+                          "concepts": [{"name": "Solo", "idea": "Confirm only.",
+                                        "confirm": {"file": "sounds/organic_1_wood_confirm.wav", "gain_db": -3}}]})
+    (site / "sounds.json").write_text(json.dumps(cfg, indent=2))
+
+
+def truncated(site):
+    text = (site / "sounds.json").read_text()
+    (site / "sounds.json").write_text(text[: len(text) // 2])
+
+
+def main():
+    OUT.mkdir(parents=True, exist_ok=True)
+    cfg = json.loads((ROOT / "sounds.json").read_text())
+    files = set()
+    for t in cfg["tastes"]:
+        for c in t["concepts"]:
+            for role in ("confirm", "cancel"):
+                e = c.get(role)
+                if e:
+                    files.add(e if isinstance(e, str) else e["file"])
+
+    with tempfile.TemporaryDirectory() as tmp, sync_playwright() as pw:
+        browser = pw.chromium.launch()
+
+        print("1. default config")
+        httpd, url = serve(make_site(tmp, "default"))
+        page, errors = open_page(browser, url, "1_default.png")
+        msg = page.inner_text("#loadmsg")
+        check(msg == f"{len(files)} sounds ready.", f"load message: {msg!r}")
+        js = page.evaluate("() => Object.fromEntries(Object.entries(sounds).map(([k,s]) => [k,[s.state,s.ms20,s.centroid]]))")
+        for f in sorted(files):
+            ref = py_measure(ROOT / f)
+            state, ms20, cen = js.get(f, [None, None, None])
+            if ref is None:
+                check(state == "ready", f"{f}: {state} (not 16-bit, measurement not compared)")
+                continue
+            ok = state == "ready" and abs(ms20 - ref[0]) <= 1 and abs(cen - ref[1]) / ref[1] < 0.005
+            check(ok, f"{f}: page {ms20} ms / {cen:.0f} Hz, python {ref[0]} ms / {ref[1]:.0f} Hz"
+                  if state == "ready" else f"{f}: {state}")
+        check(not errors, f"no script errors {errors or ''}")
+        httpd.shutdown()
+
+        print("2. extended config")
+        httpd, url = serve(make_site(tmp, "extended", extended))
+        page, errors = open_page(browser, url, "2_extended.png")
+        msg = page.inner_text("#loadmsg")
+        check(msg.endswith("Not found or unreadable: sounds/does_not_exist.wav"),
+              f"only the planted missing file reported: {msg!r}")
+        check(page.locator("#seg button").count() == 3, "three tastes on the switch")
+        check(page.locator("#tabs [role=tab], #tabs button").count() == 6, "six concept tabs in first taste")
+        page.keyboard.press("t"); page.keyboard.press("t"); page.wait_for_timeout(200)
+        page.screenshot(path=str(OUT / "2_extended_hybrid.png"), full_page=True)
+        check("No sound set" in page.inner_text("#brief"), "confirm-only concept shows 'No sound set'")
+        check(not errors, f"no script errors {errors or ''}")
+        httpd.shutdown()
+
+        print("3. truncated sounds.json")
+        httpd, url = serve(make_site(tmp, "truncated", truncated))
+        page, errors = open_page(browser, url, "3_truncated.png")
+        msg = page.inner_text("#loadmsg")
+        check(page.locator("#loadmsg .err").count() == 1 and "line" in msg.lower() and "column" in msg.lower(),
+              f"error with line and column: {msg!r}")
+        httpd.shutdown()
+
+        browser.close()
+
+    print(f"\nScreenshots: {OUT}")
+    print("ALL CHECKS PASSED" if not failures else f"{len(failures)} CHECK(S) FAILED")
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    main()

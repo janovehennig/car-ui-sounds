@@ -1,0 +1,160 @@
+{
+  "title": "Confirm and cancel sound concepts",
+  "intro": "Concepts for an electric car interface in two tastes. Choose a concept, then press the buttons on the display to hear its sounds where they belong. All samples are early sketches synthesised in code.",
+  "dialog": {
+    "question": "Set charge limit to 80 %?",
+    "body": "Charging will stop at 80 % to protect the battery on daily trips.",
+    "confirmed": "Charge limit set to 80 %.",
+    "cancelled": "No change. Limit stays at 100 %."
+  },
+  "notes": [
+    {
+      "title": "Shared rules",
+      "text": "Confirm rises or opens. Cancel falls or closes, and is shorter, darker and 2 dB quieter. Nothing is dissonant, so cancel reads as dismissed and never as an error."
+    },
+    {
+      "title": "How to listen",
+      "text": "Use speakers at a low level. A car at standstill is quiet, so a cue that feels modest here will be clear in the cabin. Phone speakers will thin out the lower organic sounds."
+    },
+    {
+      "title": "Technical",
+      "text": "The length shown is the time until the sound has dropped 20 dB below its peak. Length and spectral centre are measured in your browser from the file itself."
+    }
+  ],
+  "tastes": [
+    {
+      "label": "Futuristic / synthetic",
+      "accent": "cool",
+      "shape": "sharp",
+      "concepts": [
+        {
+          "name": "Step",
+          "idea": "Two FM notes. The interval tells the story: up a fifth for yes, down a fourth for no.",
+          "confirm": {
+            "file": "sounds/futuristic_1_step_confirm.wav",
+            "note": "D6 to A6 with a bright strike and a faint air sweep"
+          },
+          "cancel": {
+            "file": "sounds/futuristic_1_step_cancel.wav",
+            "note": "A5 to E5, darker, the second note droops"
+          }
+        },
+        {
+          "name": "Glass",
+          "idea": "One note only. The pitch bend inside it carries the meaning, which suits frequent use.",
+          "confirm": {
+            "file": "sounds/futuristic_2_glass_confirm.wav",
+            "note": "A glassy E6 that scoops up into pitch"
+          },
+          "cancel": {
+            "file": "sounds/futuristic_2_glass_cancel.wav",
+            "note": "A D6 that sags a fourth as it fades"
+          }
+        },
+        {
+          "name": "Sweep",
+          "idea": "No pitch at all. A filtered-noise gesture that follows the motion of the button and cannot clash with music.",
+          "confirm": {
+            "file": "sounds/futuristic_3_sweep_confirm.wav",
+            "note": "The filter opens upward and lands on a tick"
+          },
+          "cancel": {
+            "file": "sounds/futuristic_3_sweep_cancel.wav",
+            "note": "The filter closes downward and drains away"
+          }
+        },
+        {
+          "name": "Bloom",
+          "idea": "Harmony in place of melody, with a soft attack. Calm and premium.",
+          "confirm": {
+            "file": "sounds/futuristic_4_bloom_confirm.wav",
+            "note": "An open fifth brightens and a third completes the chord"
+          },
+          "cancel": {
+            "file": "sounds/futuristic_4_bloom_cancel.wav",
+            "note": "The same fifth dims as the upper note lets go"
+          }
+        },
+        {
+          "name": "Tick",
+          "idea": "Minimal and close to a haptic click, under 100 ms. For controls pressed many times per drive.",
+          "confirm": {
+            "file": "sounds/futuristic_5_tick_confirm.wav",
+            "note": "Two ticks, the second a fourth higher"
+          },
+          "cancel": {
+            "file": "sounds/futuristic_5_tick_cancel.wav",
+            "note": "One lower, duller tick"
+          }
+        }
+      ]
+    },
+    {
+      "label": "Organic / nature",
+      "accent": "warm",
+      "shape": "round",
+      "concepts": [
+        {
+          "name": "Wood",
+          "idea": "Struck wood: familiar, warm and short by nature.",
+          "confirm": {
+            "file": "sounds/organic_1_wood_confirm.wav",
+            "note": "Marimba bar, E5 to B5, with a water glint"
+          },
+          "cancel": {
+            "file": "sounds/organic_1_wood_cancel.wav",
+            "note": "Hollow block, D5 to A4, second hit softer"
+          }
+        },
+        {
+          "name": "Water",
+          "idea": "A water drop rises in pitch by physics, so it already sounds like yes.",
+          "confirm": {
+            "file": "sounds/organic_2_water_confirm.wav",
+            "note": "Two drops, the second one higher"
+          },
+          "cancel": {
+            "file": "sounds/organic_2_water_cancel.wav",
+            "note": "A single plop that sinks"
+          }
+        },
+        {
+          "name": "Bird",
+          "idea": "A short call in the range where hearing is most sensitive and easy to locate.",
+          "confirm": {
+            "file": "sounds/organic_3_bird_confirm.wav",
+            "note": "Two rising chirps"
+          },
+          "cancel": {
+            "file": "sounds/organic_3_bird_cancel.wav",
+            "note": "One falling whistle"
+          }
+        },
+        {
+          "name": "Pluck",
+          "idea": "One plucked string, two touches: open and ringing for yes, hand-muted for no.",
+          "confirm": {
+            "file": "sounds/organic_4_pluck_confirm.wav",
+            "note": "Open string, A4 to E5"
+          },
+          "cancel": {
+            "file": "sounds/organic_4_pluck_cancel.wav",
+            "note": "Muted string, D5 to A4"
+          }
+        },
+        {
+          "name": "Breath",
+          "idea": "A blown pipe with audible air and a soft onset. The gentlest option.",
+          "confirm": {
+            "file": "sounds/organic_5_breath_confirm.wav",
+            "note": "A slur up a major third, G5 to B5"
+          },
+          "cancel": {
+            "file": "sounds/organic_5_breath_cancel.wav",
+            "note": "A sigh falling a minor third"
+          }
+        }
+      ]
+    }
+  ]
+}

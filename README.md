@@ -1,0 +1,113 @@
+# Confirm and cancel sound concepts
+
+An audition page for user interface sounds in an electric car. Pick a taste and a
+concept, then press the buttons on the mock car display to hear the sounds in context.
+
+The page has no build step. Everything it shows comes from one file, `sounds.json`.
+To add, remove or replace sounds you edit that file and put audio files in `sounds/`.
+You never need to touch `index.html`.
+
+## Adding or replacing sounds
+
+**Replace a sound, same name:** overwrite the file in `sounds/` and commit. Done.
+
+**Replace a sound, new name:** put the new file in `sounds/`, then change the matching
+`"file"` path in `sounds.json`.
+
+**Add a concept:** add an entry to a taste's `"concepts"` list:
+
+```json
+{
+  "name": "Chime",
+  "idea": "One line on why this concept exists.",
+  "confirm": { "file": "sounds/my_chime_confirm.wav", "note": "What you hear" },
+  "cancel":  { "file": "sounds/my_chime_cancel.wav",  "note": "What you hear" }
+}
+```
+
+**Add a taste:** add an entry to the top-level `"tastes"` list:
+
+```json
+{
+  "label": "Hybrid",
+  "accent": "#7a4fd0",
+  "shape": "round",
+  "concepts": [ ... ]
+}
+```
+
+**Remove** a concept or taste by deleting its entry. Order in the file is order on the page.
+
+### Fields
+
+| Field | Where | Required | Meaning |
+| --- | --- | --- | --- |
+| `title`, `intro` | top level | no | Page heading and the paragraph under it. |
+| `dialog.question`, `dialog.body` | top level | no | Text on the mock car display. |
+| `dialog.confirmed`, `dialog.cancelled` | top level | no | Message shown after each button press. |
+| `notes` | top level | no | List of `{ "title", "text" }` blocks at the foot of the page. |
+| `label` | taste | yes | Name on the taste switch. With one taste the switch is hidden. |
+| `accent` | taste | no | `"cool"`, `"warm"` or a hex colour such as `"#7a4fd0"`. |
+| `shape` | taste | no | `"sharp"` or `"round"` corners on the display dialog. |
+| `name`, `idea` | concept | name: yes | Tab label and the one-line brief. |
+| `confirm`, `cancel` | concept | no | A sound: either a path string, or `{ "file", "note", "gain_db" }`. Leave one out if it does not exist yet; its button shows "No sound set". |
+| `gain_db` | sound | no | Playback trim in dB, for example `-3`. Use it to level-match a file without re-exporting. |
+
+### Things to know
+
+- **Formats:** WAV is safest. MP3, M4A/AAC, FLAC and OGG also work in current browsers.
+  Mono or stereo, any sample rate.
+- **Measurements are automatic.** The length (time to 20 dB below peak) and spectral
+  centre shown under each sound are measured in the browser from the file itself.
+- **Levels are not matched for you.** The original 20 samples are level-matched
+  (confirm at -17 dBFS RMS over the loudest 50 ms, cancel at -19). Match new files to
+  that, or use `gain_db`.
+- **Mistakes are reported on the page.** A missing or unreadable file is listed by name
+  under the display, and a syntax error in `sounds.json` is shown with its line number.
+- **File names:** avoid spaces and special characters. Paths are case-sensitive on
+  GitHub Pages even if they are not on your computer.
+- **Up to nine concepts per taste** have number-key shortcuts; more still work by click.
+- **After a push,** GitHub Pages takes a minute or two to update. The page always
+  re-checks its files, so a normal reload shows the new sound.
+
+### Test locally before pushing
+
+Opening `index.html` by double-click does not work, because browsers block a page on
+disk from loading other files. Run a small local server in this folder instead:
+
+```
+python3 tools/serve.py
+```
+
+Then open `http://localhost:8000/`. (Plain `python3 -m http.server 8000` also works, but
+on a Mac it sometimes drops a few sound files at random and the page reports them as
+not found.)
+
+## Publish with GitHub Pages
+
+1. Create a new repository on GitHub and upload everything in this folder to its root,
+   including the `sounds` folder and the `.nojekyll` file.
+2. In the repository, open Settings, then Pages.
+3. Under "Build and deployment", choose "Deploy from a branch", select the `main`
+   branch and the `/ (root)` folder, and save.
+4. After a minute or two the site is live at
+   `https://<your-user-name>.github.io/<repository-name>/`.
+
+Note: a Pages site is public to anyone who has the link, even if the repository is
+private (private Pages needs a GitHub Enterprise plan). The page asks search engines
+not to index it, but that is a request, not access control.
+
+## Contents
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The page. Loads fonts from Google Fonts and nothing else from outside. |
+| `sounds.json` | All content: texts, tastes, concepts and which file plays where. |
+| `sounds/` | The audio files. The original 20 are 48 kHz, 16-bit, mono WAV. |
+| `tools/make_sounds.py` | Optional. The Python script that synthesised the original 20 samples. |
+
+## Using the page
+
+- Enter confirms, Esc cancels.
+- Number keys select a concept, T switches to the next taste.
+- Listen on speakers at a low level; phone speakers thin out low sounds.

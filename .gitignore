@@ -1,0 +1,9 @@
+.DS_Store
+.venv/
+__pycache__/
+# make_sounds.py output (copy wanted files into sounds/ by hand)
+tools/sounds/
+tools/web16/
+tools/manifest.json
+# test artefacts
+tests/out/
