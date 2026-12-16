@@ -169,6 +169,13 @@ def main():
         check(last.startswith("1b cancel · ") and last.endswith(" kHz"), f"last played names the sound: {last!r}")
         dev.keyboard.press("c"); dev.keyboard.press("2"); dev.keyboard.press("Enter"); dev.wait_for_timeout(300)
         check(dev.inner_text("#last").startswith("2c confirm · "), f"bank c, concept 2: {dev.inner_text('#last')!r}")
+        dev.click("#btn-cancel"); dev.wait_for_timeout(200)
+        dev.keyboard.press("Enter"); dev.wait_for_timeout(300)
+        check(" confirm · " in dev.inner_text("#last"), f"Enter confirms after a click on Cancel: {dev.inner_text('#last')!r}")
+        dev.click("#tabs .tab >> nth=2"); dev.keyboard.press("Enter"); dev.wait_for_timeout(300)
+        check(dev.inner_text("#last").startswith("3c confirm · "), f"Enter confirms after a click on a tab: {dev.inner_text('#last')!r}")
+        dev.focus("#btn-cancel"); dev.keyboard.press("Shift+Tab"); dev.keyboard.press("Tab"); dev.keyboard.press("Enter"); dev.wait_for_timeout(300)
+        check(" cancel · " in dev.inner_text("#last"), f"Enter on Cancel reached with Tab activates Cancel: {dev.inner_text('#last')!r}")
         check(not dev_errors, f"no script errors in dev view {dev_errors or ''}")
 
         print("1b. phone, 390 px with touch")

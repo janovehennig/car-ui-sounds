@@ -184,7 +184,9 @@ async function boot(){
   cfg.tastes.forEach(t => (t.concepts || []).forEach(c => bankList().forEach(b => ROLES.forEach(r => { const s = entry(c, r, b); if(s && s.file) files.add(s.file); }))));
   let off = null;
   try{ off = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 48000); }catch(e){}
-  await Promise.all([...files].map(f => loadOne(f, off)));
+  // at most 8 downloads at a time; 60 parallel fetches can drop one at random
+  const queue = [...files];
+  await Promise.all(Array.from({length: Math.min(8, queue.length)}, async () => { while(queue.length) await loadOne(queue.shift(), off); }));
   const missing = [...files].filter(f => sounds[f].state === "missing");
   const msg = $("loadmsg"); msg.innerHTML = "";
   if(missing.length) msg.appendChild(el("span", "err",
@@ -194,8 +196,13 @@ async function boot(){
 async function loadOne(file, off){
   const s = sounds[file] = {state: "loading"};
   try{
-    const r = await fetch(file, {cache: "no-cache"});
-    if(!r.ok) throw new Error("HTTP " + r.status);
+    // two retries for network hiccups; a 404 fails at once
+    let r = null;
+    for(let i = 0; i < 3; i++){
+      try{ r = await fetch(file, {cache: "no-cache"}); if(r.ok || r.status === 404) break; }catch(e){ r = null; }
+      await new Promise(ok => setTimeout(ok, 300 * (i + 1)));
+    }
+    if(!r || !r.ok) throw new Error(r ? "HTTP " + r.status : "network");
     s.raw = await r.arrayBuffer();
     if(off){ try{ s.buffer = await off.decodeAudioData(s.raw.slice(0)); measure(s); }catch(e){ if(e && e.name === "EncodingError") throw e; } }
     s.state = "ready";
@@ -316,9 +323,14 @@ $("btn-cancel").addEventListener("click", () => cfg && press("cancel"));
   b.addEventListener("pointerdown", () => pressDown(b));
   ["pointerup", "pointercancel", "pointerleave"].forEach(t => b.addEventListener(t, () => pressUp(b))); });
 $("vol").addEventListener("input", setVol);
+let tabFocus = false;   // true when focus was moved with the Tab key, false after a click or tap
+document.addEventListener("keydown", e => { if(e.key === "Tab") tabFocus = true; }, true);
+document.addEventListener("pointerdown", () => { tabFocus = false; }, true);
 document.addEventListener("keydown", e => {
   if(!cfg || e.target.tagName === "INPUT" || e.metaKey || e.ctrlKey || e.altKey) return;
-  if(e.key === "Enter" && e.target.tagName !== "BUTTON"){ e.preventDefault(); press("confirm", true); }
+  // Enter confirms. Only a button reached with the Tab key keeps Enter for itself; a clicked button
+  // keeps focus too, and without this check Enter would click it again (e.g. Cancel).
+  if(e.key === "Enter" && !(e.target.tagName === "BUTTON" && tabFocus)){ e.preventDefault(); press("confirm", true); }
   else if(e.key === "Escape"){ e.preventDefault(); press("cancel", true); }
   else if(e.key >= "1" && e.key <= "9" && +e.key <= concepts().length){ current = +e.key - 1; render(); }
   else if(e.key === "t" || e.key === "T"){ taste = (taste + 1) % cfg.tastes.length; render(); }
