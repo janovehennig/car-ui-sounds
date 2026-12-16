@@ -157,8 +157,10 @@ The shared page plays `submission/`. To rebuild it from a new selection:
 1. Join the selected sounds into one file, one per second on a fixed grid, with cue markers:
    `python3 tools/selection.py join private/selection/selection_for_post.wav f1a f2c f3c f4c f5a o1a o2a o3c o4c o5c`
 2. Post-process that file. Keep 48 kHz and the length; do not trim or shift the start.
-3. Slice it back: `python3 tools/selection.py slice PROCESSED.wav submission --layout private/selection/selection_for_post.txt`.
-   Each sound runs from its slot start to 10 ms before the next one, untrimmed, in 24-bit with its channels.
+3. Slice it back: `python3 tools/selection.py slice PROCESSED.wav submission --layout private/selection/selection_for_post.txt --trim`.
+   - Each sound starts at its slot start, or up to 10 ms earlier if processing moved a soft attack forward.
+   - With `--trim`, it ends once the room has decayed 60 dB below the sound's peak, with a 30 ms fade.
+   - Without `--trim`, it runs to 10 ms before the next slot. Files stay 24-bit with their channels.
 
 ## Using the page
 
