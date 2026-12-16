@@ -50,8 +50,8 @@ You never need to touch `index.html`.
 | `label` | taste | yes | Name on the taste switch. With one taste the switch is hidden. |
 | `accent` | taste | no | `"cool"`, `"warm"` or a hex colour such as `"#7a4fd0"`. |
 | `shape` | taste | no | `"sharp"` or `"round"` corners on the display dialog. |
-| `name`, `idea` | concept | name: yes | Tab label and the one-line brief. |
-| `confirm`, `cancel` | concept | no | A sound: either a path string, or `{ "file", "note", "gain_db" }`. Leave one out if it does not exist yet; its button shows "No sound set". |
+| `name`, `idea` | concept | name: yes | Tab label, and a one-line brief. `idea` is not shown on the page at the moment. |
+| `confirm`, `cancel` | concept | no | A sound: either a path string, or `{ "file", "note", "gain_db" }`. `note` is not shown on the page at the moment. Leave one out if it does not exist yet; pressing that button shows "no cancel sound set" (or confirm) under the display. |
 | `gain_db` | sound | no | Playback trim in dB, for example `-3`. Use it to level-match a file without re-exporting. |
 
 ### Things to know
@@ -59,12 +59,12 @@ You never need to touch `index.html`.
 - **Formats:** WAV is safest. MP3, M4A/AAC, FLAC and OGG also work in current browsers.
   Mono or stereo, any sample rate.
 - **Measurements are automatic.** The length (time to 20 dB below peak) and spectral
-  centre shown under each sound are measured in the browser from the file itself.
+  centre shown after "Last played" are measured in the browser from the file itself.
 - **Levels are not matched for you.** The original 20 samples are level-matched
   (confirm at -17 dBFS RMS over the loudest 50 ms, cancel at -19). Match new files to
   that, or use `gain_db`.
 - **Mistakes are reported on the page.** A missing or unreadable file is listed by name
-  under the display, and a syntax error in `sounds.json` is shown with its line number.
+  under the display (when all files load, nothing is shown there), and a syntax error in `sounds.json` is shown with its line number.
 - **File names:** avoid spaces and special characters. Paths are case-sensitive on
   GitHub Pages even if they are not on your computer.
 - **Up to nine concepts per taste** have number-key shortcuts; more still work by click.

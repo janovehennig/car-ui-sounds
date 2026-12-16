@@ -129,7 +129,7 @@ def main():
         httpd, url = serve(make_site(tmp, "default"))
         page, errors = open_page(browser, url, "1_default.png")
         msg = page.inner_text("#loadmsg")
-        check(msg == f"{len(files)} sounds ready.", f"load message: {msg!r}")
+        check(msg == "", f"no load message when all {len(files)} sounds load: {msg!r}")
         js = page.evaluate("() => Object.fromEntries(Object.entries(sounds).map(([k,s]) => [k,[s.state,s.ms20,s.centroid]]))")
         for f in sorted(files):
             ref = py_measure(ROOT / f)
@@ -140,6 +140,10 @@ def main():
             ok = state == "ready" and abs(ms20 - ref[0]) <= 1 and abs(cen - ref[1]) / ref[1] < 0.005
             check(ok, f"{f}: page {ms20} ms / {cen:.0f} Hz, python {ref[0]} ms / {ref[1]:.0f} Hz"
                   if state == "ready" else f"{f}: {state}")
+        page.keyboard.press("Escape"); page.wait_for_timeout(300)
+        last = page.inner_text("#last")
+        check(" ms · centre " in last and last.endswith(" kHz"), f"last played shows measurements: {last!r}")
+        check(page.locator("#brief").count() == 0, "no brief panel")
         check(not errors, f"no script errors {errors or ''}")
         httpd.shutdown()
 
@@ -153,7 +157,8 @@ def main():
         check(page.locator("#tabs [role=tab], #tabs button").count() == 6, "six concept tabs in first taste")
         page.keyboard.press("t"); page.keyboard.press("t"); page.wait_for_timeout(200)
         page.screenshot(path=str(OUT / "2_extended_hybrid.png"), full_page=True)
-        check("No sound set" in page.inner_text("#brief"), "confirm-only concept shows 'No sound set'")
+        page.keyboard.press("Escape"); page.wait_for_timeout(200)
+        check(page.inner_text("#last") == "no cancel sound set", f"confirm-only concept: {page.inner_text('#last')!r}")
         check(not errors, f"no script errors {errors or ''}")
         httpd.shutdown()
 

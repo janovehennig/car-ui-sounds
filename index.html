@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* A review bench. Left: one dark car display with a live dialog. Right: taste switch, concept tabs, one brief panel.
+/* A review bench, top to bottom: one dark car display with a live dialog, then the taste switch and concept tabs.
    Everything shown comes from sounds.json: edit that file to add, remove or replace tastes, concepts and sounds. */
 :root{
   --paper:#f1f2f0; --panel:#ffffff; --ink:#1c2226; --muted:#5d686f; --line:#d5d9d8;
@@ -37,24 +37,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .keys .label{color:var(--ink);font-weight:600}
 kbd{font:500 15px var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 8px;background:var(--panel);color:var(--ink)}
 
-.bench{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
-@media (max-width:860px){.bench{grid-template-columns:1fr}}
+.bench{display:flex;flex-direction:column;gap:20px}
 .stage{display:flex;flex-direction:column;gap:12px}
 .screen{background:linear-gradient(160deg,var(--screen-2),var(--screen) 60%);color:var(--screen-ink);border-radius:22px;border:8px solid #05080a;
-  box-shadow:0 18px 40px -22px rgba(0,0,0,.55);aspect-ratio:16/10;min-height:340px;display:flex;flex-direction:column;overflow:hidden;font-family:var(--display)}
+  box-shadow:0 18px 40px -22px rgba(0,0,0,.55);aspect-ratio:21/9;min-height:340px;display:flex;flex-direction:column;overflow:hidden;font-family:var(--display)}
 .status{display:flex;justify-content:space-between;gap:12px;padding:12px 18px;font-size:15px;color:var(--screen-muted);font-variant-numeric:tabular-nums}
 .status b{color:var(--screen-ink);font-weight:500}
-.mid{flex:1;display:grid;place-items:center;padding:8px 18px 22px}
-.dialog{width:min(100%,430px);background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);padding:22px;display:flex;flex-direction:column;gap:14px;
+.mid{flex:1;display:grid;align-items:center;padding:8px 18px 22px}
+.dialog{width:100%;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);padding:22px;display:flex;flex-direction:column;gap:14px;
   border-radius:6px;transition:transform .18s ease,opacity .18s ease,border-radius .25s ease}
 body[data-shape="round"] .dialog{border-radius:26px}
-.dialog h2{font-size:25px;line-height:1.15;font-weight:600}
-.dialog p{margin:0;font:400 15px/1.45 var(--body);color:var(--screen-muted)}
+.dialog h2{font-size:30px;line-height:1.15;font-weight:600}
+.dialog p{margin:0;font:400 17px/1.45 var(--body);color:var(--screen-muted)}
 .gauge{height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden}
 .gauge[hidden]{display:none}
 .gauge i{display:block;height:100%;width:0;background:var(--screen-accent,var(--accent));border-radius:inherit;transition:width .35s ease}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
-.btns button{height:58px;font:600 19px var(--display);letter-spacing:.02em;border-radius:4px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:var(--screen-ink);
+.btns button{height:64px;font:600 21px var(--display);letter-spacing:.02em;border-radius:4px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:var(--screen-ink);
   transition:transform .08s ease,background .15s ease,border-radius .25s ease}
 body[data-shape="round"] .btns button{border-radius:29px}
 .btns button:active{transform:scale(.97)}
@@ -65,7 +64,8 @@ body[data-shape="round"] .btns button{border-radius:29px}
 .toast{min-height:22px;font:500 15px var(--body);color:var(--screen-ink)}
 .toast.no{color:var(--screen-muted)}
 .under{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;font-size:14px;color:var(--muted)}
-.under code{font:500 13px ui-monospace,Menlo,monospace;color:var(--ink);overflow-wrap:anywhere}
+.under b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.under:has(#loadmsg:empty){display:none}
 .vol{display:flex;align-items:center;gap:8px}
 .vol input{accent-color:var(--accent);width:130px}
 .err{color:#b3261e;font-weight:500}
@@ -82,16 +82,6 @@ body[data-shape="round"] .btns button{border-radius:29px}
 .tab .nm{font:600 17px/1.15 var(--display);overflow-wrap:anywhere;text-align:center}
 .tab[aria-selected="true"]{border-color:var(--accent);border-bottom-color:var(--accent)}
 .tab[aria-selected="true"] .num,.tab[aria-selected="true"] .nm{color:var(--accent)}
-.brief{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px}
-.brief h3{font-size:24px;line-height:1.15}
-.brief .why{margin:0;color:var(--muted);font-size:15.5px;max-width:60ch}
-.det{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-@media (max-width:460px){.det{grid-template-columns:1fr}}
-.mini{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);border-radius:6px;background:transparent;padding:11px 12px;font-size:14.5px;line-height:1.35}
-.mini:hover:not(:disabled){border-color:var(--accent)}
-.mini:disabled{cursor:not-allowed;opacity:.6}
-.mini b{font:600 15px var(--display);letter-spacing:.03em;text-transform:uppercase;color:var(--accent)}
-.mini small{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 
 .notes{border-top:1px solid var(--line);padding-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 28px;font-size:14.5px;color:var(--muted)}
 .notes h2{font-size:17px;color:var(--ink);margin-bottom:4px}
@@ -125,7 +115,7 @@ body[data-shape="round"] .btns button{border-radius:29px}
       </div>
     </div>
     <div class="under">
-      <span>Last played: <code id="last">none yet</code></span>
+      <span>Last played: <b id="last">none yet</b></span>
       <label class="vol" for="vol">Volume <input type="range" id="vol" min="0" max="100" value="70"></label>
     </div>
     <div class="under"><span id="loadmsg">Loading sounds…</span></div>
@@ -134,7 +124,6 @@ body[data-shape="round"] .btns button{border-radius:29px}
   <section class="pick" aria-label="Concepts">
     <div class="seg" id="seg" role="group" aria-label="Taste"></div>
     <div class="tabs" id="tabs" role="tablist" aria-label="Concept"></div>
-    <div class="brief" id="brief" role="tabpanel"></div>
   </section>
 </div>
 
@@ -173,9 +162,8 @@ async function boot(){
   await Promise.all([...files].map(f => loadOne(f, off)));
   const missing = [...files].filter(f => sounds[f].state === "missing");
   const msg = $("loadmsg"); msg.innerHTML = "";
-  msg.appendChild(el("span", missing.length ? "err" : "", missing.length
-    ? `${files.size - missing.length} of ${files.size} sounds loaded. Not found or unreadable: ${missing.join(", ")}`
-    : `${files.size} sounds ready.`));
+  if(missing.length) msg.appendChild(el("span", "err",
+    `${files.size - missing.length} of ${files.size} sounds loaded. Not found or unreadable: ${missing.join(", ")}`));
   render();
 }
 async function loadOne(file, off){
@@ -222,11 +210,11 @@ async function play(c, role){
   try{
     if(!ctx){ ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.connect(ctx.destination); setVol(); }
     if(ctx.state === "suspended") await ctx.resume();
-    if(!s.buffer){ s.buffer = await ctx.decodeAudioData(s.raw.slice(0)); measure(s); render(); }
+    if(!s.buffer){ s.buffer = await ctx.decodeAudioData(s.raw.slice(0)); measure(s); }
     const src = ctx.createBufferSource(), g = ctx.createGain();
     g.gain.value = Math.pow(10, (Number(e.gain_db) || 0) / 20);
     src.buffer = s.buffer; src.connect(g); g.connect(master); src.start();
-    $("last").textContent = e.file;
+    $("last").textContent = meta(e.file) || e.file;
   }catch(err){ $("loadmsg").innerHTML = ""; $("loadmsg").appendChild(el("span", "err", "This browser could not play " + e.file + ". Click the page once and try again, or check the file format.")); }
 }
 function press(role){
@@ -281,20 +269,6 @@ function render(){
   list.forEach((c, i) => { const tb = el("button", "tab"); tb.type = "button"; tb.setAttribute("role", "tab"); tb.setAttribute("aria-selected", i === current);
     tb.appendChild(el("span", "num", i + 1)); tb.appendChild(el("span", "nm", c.name || "Concept " + (i + 1)));
     tb.addEventListener("click", () => { current = i; render(); }); tabs.appendChild(tb); });
-  const brief = $("brief"); brief.innerHTML = "";
-  const c = list[current];
-  if(!c){ brief.appendChild(el("p", "why", "This taste has no concepts yet. Add some in sounds.json.")); return; }
-  brief.appendChild(el("h3", "", `${current + 1} ${c.name || "Concept"}`));
-  if(c.idea) brief.appendChild(el("p", "why", c.idea));
-  const det = el("div", "det");
-  ROLES.forEach(role => { const e = entry(c, role), b = el("button", "mini"); b.type = "button";
-    b.appendChild(el("b", "", "▶ " + role));
-    if(!e || !e.file){ b.appendChild(el("span", "", "No sound set")); b.disabled = true; }
-    else { if(e.note) b.appendChild(el("span", "", e.note)); b.appendChild(el("small", "", meta(e.file)));
-      b.disabled = !!(sounds[e.file] && sounds[e.file].state === "missing");
-      b.setAttribute("aria-label", `Play ${c.name || ""} ${role}`); b.addEventListener("click", () => play(c, role)); }
-    det.appendChild(b); });
-  brief.appendChild(det);
 }
 
 $("btn-confirm").addEventListener("click", () => cfg && press("confirm"));
