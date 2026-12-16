@@ -1,6 +1,5 @@
 {
   "title": "Confirm and cancel sound concepts",
-  "bank_names": { "a": "As briefed", "b": "Tight", "c": "Warm" },
   "dialog": {
     "question": "Faster route found. Save 6 min?",
     "body": "Slow traffic ahead on your current route. The new one is 4 km longer."
@@ -71,19 +70,19 @@
           }
         },
         {
-          "name": "Sweep",
-          "idea": "No pitch at all. A filtered-noise gesture that follows the motion of the button and cannot clash with music.",
+          "name": "Pulse",
+          "idea": "Rhythm carries the meaning, not pitch.",
           "confirm": {
-            "file": "sounds/futuristic_3_sweep_confirm.wav",
-            "note": "The filter opens upward and lands on a tick"
+            "file": "sounds/futuristic_3_pulse_confirm.wav",
+            "note": "Two pulses on A5, the second louder and brighter"
           },
           "cancel": {
-            "file": "sounds/futuristic_3_sweep_cancel.wav",
-            "note": "The filter closes downward and drains away"
+            "file": "sounds/futuristic_3_pulse_cancel.wav",
+            "note": "One pulse on E5, then nothing"
           },
           "banks": {
-            "b": { "confirm": "sounds/b/futuristic_3_sweep_confirm.wav", "cancel": "sounds/b/futuristic_3_sweep_cancel.wav" },
-            "c": { "confirm": "sounds/c/futuristic_3_sweep_confirm.wav", "cancel": "sounds/c/futuristic_3_sweep_cancel.wav" }
+            "b": { "confirm": "sounds/b/futuristic_3_pulse_confirm.wav", "cancel": "sounds/b/futuristic_3_pulse_cancel.wav" },
+            "c": { "confirm": "sounds/c/futuristic_3_pulse_confirm.wav", "cancel": "sounds/c/futuristic_3_pulse_cancel.wav" }
           }
         },
         {

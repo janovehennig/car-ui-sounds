@@ -653,7 +653,74 @@ def c_o5_cancel():                                   # air-heavy sigh down a min
     return room(lp(blown(f, d, 0.025, 0.120, air=0.9), 2400), tau=0.04, length=0.14, mix_db=-20, lo=300, hi=3000)
 
 
-SLUGS = [("futuristic", 1, "step"), ("futuristic", 2, "glass"), ("futuristic", 3, "sweep"), ("futuristic", 4, "bloom"),
+# =====================================================================
+# Futuristic 3 "Pulse" replaces "Sweep" in all banks: rhythm carries the meaning, not pitch.
+# Confirm: two pulses, accent on the second ("da-DUM"). Cancel: one pulse, lower and darker.
+# =====================================================================
+def square(f, dur, top=5000):
+    """Band-limited square (odd harmonics)."""
+    x = t(dur)
+    ph = 2 * np.pi * f * x
+    out = np.zeros(len(x))
+    for n in range(1, int(top / f) + 1, 2):
+        out += np.sin(n * ph) / n
+    return out
+
+def tone_pulse(f, dur, attack, tau, top=5000, sine_mix=0.5):
+    x = t(dur)
+    body = (1 - sine_mix) * square(f, dur, top) + sine_mix * np.sin(2 * np.pi * f * x)
+    return body * np.minimum(x / attack, 1.0) * np.exp(-np.maximum(x - attack, 0) / tau)
+
+def a_pulse_confirm():                               # da-DUM on A5, second brighter and louder
+    buf = np.zeros(int(SR * 0.26))
+    place(buf, 0.40 * tone_pulse(880.0, 0.09, 0.002, 0.025, top=3000), 0.0)
+    place(buf, 1.00 * tone_pulse(880.0, 0.16, 0.002, 0.050, top=4500, sine_mix=0.35), 0.070)
+    return room(lp(buf, 4500), tau=0.035, length=0.12, mix_db=-22)
+
+def a_pulse_cancel():                                # one pulse on E5, accent then gone
+    buf = np.zeros(int(SR * 0.16))
+    place(buf, tone_pulse(659.26, 0.12, 0.002, 0.035, top=2500), 0.0)
+    return room(lp(buf, 2500), tau=0.025, length=0.08, mix_db=-25)
+
+def b_pulse_confirm():                               # tight electronic da-DUM
+    buf = np.zeros(int(SR * 0.16))
+    place(buf, 0.40 * tone_pulse(1046.5, 0.05, 0.0006, 0.012, top=4000, sine_mix=0.3), 0.0)
+    place(buf, 1.00 * tone_pulse(1046.5, 0.09, 0.0006, 0.028, top=4500, sine_mix=0.2), 0.045)
+    return room(buf, tau=0.015, length=0.05, mix_db=-28)
+
+def b_pulse_cancel():                                # one clipped pulse
+    buf = np.zeros(int(SR * 0.08))
+    place(buf, tone_pulse(783.99, 0.06, 0.0006, 0.018, top=2800, sine_mix=0.3), 0.0)
+    return room(lp(buf, 2800), tau=0.012, length=0.04, mix_db=-30)
+
+def c_pulse_confirm():                               # soft, muted da-DUM
+    buf = np.zeros(int(SR * 0.3))
+    place(buf, 0.45 * tone_pulse(783.99, 0.12, 0.008, 0.040, top=2500, sine_mix=0.7), 0.0)
+    place(buf, 1.00 * tone_pulse(783.99, 0.20, 0.008, 0.075, top=3000, sine_mix=0.6), 0.090)
+    return room(lp(buf, 3000), tau=0.05, length=0.16, mix_db=-17)
+
+def c_pulse_cancel():                                # one soft pulse
+    buf = np.zeros(int(SR * 0.2))
+    place(buf, tone_pulse(587.33, 0.16, 0.008, 0.045, top=1800, sine_mix=0.7), 0.0)
+    return room(lp(buf, 1800), tau=0.04, length=0.12, mix_db=-20)
+
+def keep_stream(old_fn, new_fn):
+    """Render new_fn with its own noise generator, and run old_fn only to advance the shared one.
+    The sounds after this concept then get exactly the same noise as before, so they stay byte-identical."""
+    def run():
+        global rng
+        old_fn()
+        shared, rng = rng, np.random.default_rng(31)
+        try:
+            return new_fn()
+        finally:
+            rng = shared
+    return run
+
+CONCEPTS[2] = ("futuristic", 3, "pulse", keep_stream(f3_confirm, a_pulse_confirm), keep_stream(f3_cancel, a_pulse_cancel))
+
+
+SLUGS = [("futuristic", 1, "step"), ("futuristic", 2, "glass"), ("futuristic", 3, "pulse"), ("futuristic", 4, "bloom"),
          ("futuristic", 5, "tick"), ("organic", 1, "wood"), ("organic", 2, "water"), ("organic", 3, "bird"),
          ("organic", 4, "pluck"), ("organic", 5, "breath")]
 
@@ -662,7 +729,11 @@ def bank_concepts(prefix):
     out = []
     for taste, num, slug in SLUGS:
         k = f"{prefix}_{taste[0]}{num}"
-        out.append((taste, num, slug, g[k + "_confirm"], g[k + "_cancel"]))
+        if slug == "pulse":
+            out.append((taste, num, slug, keep_stream(g[k + "_confirm"], g[prefix + "_pulse_confirm"]),
+                        keep_stream(g[k + "_cancel"], g[prefix + "_pulse_cancel"])))
+        else:
+            out.append((taste, num, slug, g[k + "_confirm"], g[k + "_cancel"]))
     return out
 
 BANKS = {"a": CONCEPTS, "b": bank_concepts("b"), "c": bank_concepts("c")}

@@ -76,7 +76,6 @@ body[data-shape="round"] .btns button{border-radius:29px}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .devbar{display:flex;align-items:center;gap:14px;font-size:16px}
 .devbar[hidden]{display:none}
-.devbar .label{font-weight:600;white-space:nowrap}
 .devbar .seg{flex:1}
 .devbar .seg button{min-height:44px}
 .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px}
@@ -126,7 +125,7 @@ body[data-shape="round"] .btns button{border-radius:29px}
   <section class="pick" aria-label="Concepts">
     <div class="seg" id="seg" role="group" aria-label="Taste"></div>
     <div class="tabs" id="tabs" role="tablist" aria-label="Concept"></div>
-    <div class="devbar" id="devbar" hidden><span class="label">Dev bank:</span><div class="seg" id="banks" role="group" aria-label="Bank"></div></div>
+    <div class="devbar" id="devbar" hidden><div class="seg" id="banks" role="group" aria-label="Bank"></div></div>
     <div class="keys"><span class="label">Key commands:</span><span><kbd>Enter</kbd> confirm</span><span><kbd>Esc</kbd> cancel</span><span><kbd>1</kbd> to <kbd>9</kbd> concept</span><span><kbd>T</kbd> next taste</span><span id="bankkeys" hidden></span></div>
   </section>
 </div>
@@ -175,8 +174,17 @@ async function boot(){
   try{
     const r = await fetch(CONFIG_URL, {cache: "no-cache"});
     if(!r.ok) throw new Error(CONFIG_URL + " was not found (HTTP " + r.status + ").");
-    try{ cfg = JSON.parse(await r.text()); }
-    catch(e){ throw new Error(CONFIG_URL + " is not valid JSON: " + e.message); }
+    const text = await r.text();
+    try{ cfg = JSON.parse(text); }
+    catch(e){
+      // Some browsers name no line, e.g. when the file just stops. Then work it out from the position or the end.
+      let msg = e.message;
+      if(!/line \d+/i.test(msg)){
+        const m = /position (\d+)/i.exec(msg), pos = m ? +m[1] : text.length, before = text.slice(0, pos).split("\n");
+        msg += ` (line ${before.length} column ${before[before.length - 1].length + 1})`;
+      }
+      throw new Error(CONFIG_URL + " is not valid JSON: " + msg);
+    }
     if(!cfg.tastes || !cfg.tastes.length) throw new Error(CONFIG_URL + " lists no tastes.");
   }catch(e){
     $("loadmsg").innerHTML = ""; $("loadmsg").appendChild(el("span", "err", e.message)); return;
@@ -304,11 +312,11 @@ function render(){
   cfg.tastes.forEach((t, i) => { const b = el("button"), ic = icon(t.icon); if(ic) b.appendChild(ic);
     b.appendChild(el("span", "", t.label || "Taste " + (i + 1))); b.type = "button"; b.setAttribute("aria-pressed", i === taste);
     b.addEventListener("click", () => { taste = i; render(); }); seg.appendChild(b); });
-  const bl = bankList(), names = cfg.bank_names || {}, bk = $("banks");
+  const bl = bankList(), bk = $("banks");
   $("devbar").hidden = $("bankkeys").hidden = bl.length < 2;
   if(!bl.includes(bank)) bank = "a";
   bk.innerHTML = "";
-  bl.forEach(b => { const btn = el("button", "", b.toUpperCase() + (names[b] ? " " + names[b] : "")); btn.type = "button";
+  bl.forEach(b => { const btn = el("button", "", b.toUpperCase()); btn.type = "button";
     btn.setAttribute("aria-pressed", b === bank); btn.addEventListener("click", () => { bank = b; render(); }); bk.appendChild(btn); });
   const keys = $("bankkeys"); keys.innerHTML = "";
   bl.forEach((b, i) => { if(i) keys.appendChild(document.createTextNode(" ")); keys.appendChild(el("kbd", "", b.toUpperCase())); });

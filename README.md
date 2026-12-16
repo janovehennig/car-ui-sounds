@@ -56,7 +56,6 @@ You never need to touch `index.html`.
 | `confirm`, `cancel` | concept | no | A sound: either a path string, or `{ "file", "note", "gain_db" }`. `note` is not shown on the page at the moment. Leave one out if it does not exist yet; pressing that button shows "no cancel sound set" (or confirm) under the display. |
 | `gain_db` | sound | no | Playback trim in dB, for example `-3`. Use it to level-match a file without re-exporting. |
 | `banks` | concept | no | Dev view only. Other versions of the concept by bank letter: `{ "b": { "confirm": "...", "cancel": "..." }, "c": { ... } }`. Each sound takes the same forms as `confirm` and `cancel`. The concept's own `confirm` and `cancel` are bank `a`. |
-| `bank_names` | top level | no | Dev view only. Names on the bank switch, for example `{ "a": "As briefed", "b": "Tight" }`. |
 
 ### Things to know
 
@@ -121,6 +120,7 @@ Add `?dev` to the address (for example `http://localhost:8000/?dev`) to compare 
 - Banks come from each concept's `banks` field. Without `?dev`, the page shows and loads only bank `a`.
 - The 40 extra sounds: bank `b` "Tight" (dry, fast, precise) and bank `c` "Warm" (soft, round, wet).
   Each keeps its concept's idea and the shared rules, with a new gesture, source and envelope per sound.
+- Futuristic 3 is "Pulse" in all banks (it replaced "Sweep", whose direction did not read).
   Files are in `sounds/b/` and `sounds/c/`.
 
 ## Using the page
