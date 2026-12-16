@@ -45,6 +45,7 @@ You never need to touch `index.html`.
 | `title`, `intro` | top level | no | Page heading and the paragraph under it. |
 | `dialog.question`, `dialog.body` | top level | no | Text on the mock car display. |
 | `dialog.confirmed`, `dialog.cancelled` | top level | no | Message shown after each button press. |
+| `dialog.gauge` | top level | no | A bar on the display, in percent: `{ "idle": 80, "confirmed": 80, "cancelled": 100 }`. Use it for level settings such as brightness. Left out, no bar is shown. |
 | `notes` | top level | no | List of `{ "title", "text" }` blocks at the foot of the page. |
 | `label` | taste | yes | Name on the taste switch. With one taste the switch is hidden. |
 | `accent` | taste | no | `"cool"`, `"warm"` or a hex colour such as `"#7a4fd0"`. |

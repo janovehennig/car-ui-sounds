@@ -1,10 +1,10 @@
 {
   "title": "Confirm and cancel sound concepts",
   "dialog": {
-    "question": "Dim the display to 80 %?",
-    "body": "Lower brightness is easier on the eyes when driving at night.",
-    "confirmed": "Display dimmed to 80 %.",
-    "cancelled": "No change. Brightness stays at 100 %."
+    "question": "Faster route found. Save 6 min?",
+    "body": "Slow traffic ahead on your current route. The new one is 4 km longer.",
+    "confirmed": "Rerouting. You save 6 min.",
+    "cancelled": "Keeping your current route."
   },
   "notes": [
     {

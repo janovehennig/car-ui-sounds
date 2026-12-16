@@ -51,7 +51,8 @@ body[data-shape="round"] .dialog{border-radius:26px}
 .dialog h2{font-size:25px;line-height:1.15;font-weight:600}
 .dialog p{margin:0;font:400 15px/1.45 var(--body);color:var(--screen-muted)}
 .gauge{height:8px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden}
-.gauge i{display:block;height:100%;width:80%;background:var(--screen-accent,var(--accent));border-radius:inherit;transition:width .35s ease}
+.gauge[hidden]{display:none}
+.gauge i{display:block;height:100%;width:0;background:var(--screen-accent,var(--accent));border-radius:inherit;transition:width .35s ease}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
 .btns button{height:58px;font:600 19px var(--display);letter-spacing:.02em;border-radius:4px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:var(--screen-ink);
   transition:transform .08s ease,background .15s ease,border-radius .25s ease}
@@ -114,7 +115,7 @@ body[data-shape="round"] .btns button{border-radius:29px}
         <div class="dialog" id="dialog">
           <h2 id="dlg-q"></h2>
           <p id="dlg-b"></p>
-          <div class="gauge"><i id="gauge"></i></div>
+          <div class="gauge" id="gauge-wrap" hidden><i id="gauge"></i></div>
           <div class="btns">
             <button type="button" id="btn-cancel">Cancel</button>
             <button type="button" class="ok" id="btn-confirm">Confirm</button>
@@ -236,8 +237,16 @@ function press(role){
   d.classList.add(role === "confirm" ? "is-ok" : "is-no");
   toast.className = "toast" + (role === "cancel" ? " no" : "");
   toast.textContent = role === "confirm" ? (dlg.confirmed || "Confirmed.") : (dlg.cancelled || "Cancelled.");
-  $("gauge").style.width = role === "confirm" ? "80%" : "100%";
-  resetTimer = setTimeout(() => { d.classList.remove("is-ok", "is-no"); toast.className = "toast"; toast.textContent = IDLE; $("gauge").style.width = "80%"; }, 1400);
+  setGauge(role === "confirm" ? "confirmed" : "cancelled");
+  resetTimer = setTimeout(() => { d.classList.remove("is-ok", "is-no"); toast.className = "toast"; toast.textContent = IDLE; setGauge("idle"); }, 1400);
+}
+// optional dialog.gauge: { "idle": 80, "confirmed": 80, "cancelled": 100 } in percent; left out = no gauge
+function setGauge(state){
+  const g = (cfg.dialog || {}).gauge, w = $("gauge-wrap");
+  w.hidden = !(g && typeof g === "object");
+  if(w.hidden) return;
+  const v = Number(g[state] ?? g.idle ?? 0);
+  $("gauge").style.width = Math.max(0, Math.min(100, isFinite(v) ? v : 0)) + "%";
 }
 
 /* ---------- rendering ---------- */
@@ -255,7 +264,7 @@ function applyTaste(){
 function renderStatic(){
   if(cfg.title){ $("title").textContent = cfg.title; document.title = cfg.title; }
   $("intro").textContent = cfg.intro || "";
-  const dlg = cfg.dialog || {}; $("dlg-q").textContent = dlg.question || "Apply this change?"; $("dlg-b").textContent = dlg.body || "";
+  const dlg = cfg.dialog || {}; $("dlg-q").textContent = dlg.question || "Apply this change?"; $("dlg-b").textContent = dlg.body || ""; setGauge("idle");
   const notes = $("notes"); notes.innerHTML = "";
   (cfg.notes || []).forEach(n => { const d = el("div"); d.appendChild(el("h2", "", n.title)); d.appendChild(el("p", "", n.text)); notes.appendChild(d); });
   notes.hidden = !(cfg.notes || []).length;
