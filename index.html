@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .head h1{font-size:34px;line-height:1.1}
 .head p{margin:0;color:var(--muted);max-width:68ch}
 .head p:empty{display:none}
-.keys{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:4px;font-size:16px;color:var(--muted)}
+.keys{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:16px;color:var(--muted)}
 .keys .label{color:var(--ink);font-weight:600}
 kbd{font:500 15px var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 8px;background:var(--panel);color:var(--ink)}
 
@@ -45,7 +45,7 @@ kbd{font:500 15px var(--body);border:1px solid var(--line);border-bottom-width:2
 .status b{color:var(--screen-ink);font-weight:500}
 .mid{flex:1;display:grid;align-items:center;padding:8px 18px 22px}
 .dialog{width:100%;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);padding:22px;display:flex;flex-direction:column;gap:14px;
-  border-radius:6px;transition:transform .18s ease,opacity .18s ease,border-radius .25s ease}
+  border-radius:6px;transition:border-radius .25s ease}
 body[data-shape="round"] .dialog{border-radius:26px}
 .dialog h2{font-size:30px;line-height:1.15;font-weight:600}
 .dialog p{margin:0;font:400 17px/1.45 var(--body);color:var(--screen-muted)}
@@ -56,13 +56,9 @@ body[data-shape="round"] .dialog{border-radius:26px}
 .btns button{height:64px;font:600 21px var(--display);letter-spacing:.02em;border-radius:4px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:var(--screen-ink);
   transition:transform .08s ease,background .15s ease,border-radius .25s ease}
 body[data-shape="round"] .btns button{border-radius:29px}
-.btns button:active{transform:scale(.97)}
+.btns button:active,.btns button.pressed{transform:scale(.97)}
 .btns .ok{background:var(--screen-accent,var(--accent));border-color:var(--screen-accent,var(--accent));color:var(--on-screen-accent,#06141a)}
 .btns button:focus-visible{outline-color:#fff}
-.dialog.is-ok{transform:scale(1.02)}
-.dialog.is-no{transform:translateY(8px);opacity:.55}
-.toast{min-height:22px;font:500 15px var(--body);color:var(--screen-ink)}
-.toast.no{color:var(--screen-muted)}
 .under{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;font-size:14px;color:var(--muted)}
 .under b{font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
 .under:has(#loadmsg:empty){display:none}
@@ -94,7 +90,6 @@ body[data-shape="round"] .btns button{border-radius:29px}
 <header class="head">
   <h1 id="title">Confirm and cancel sound concepts</h1>
   <p id="intro"></p>
-  <div class="keys"><span class="label">Key commands:</span><span><kbd>Enter</kbd> confirm</span><span><kbd>Esc</kbd> cancel</span><span><kbd>1</kbd> to <kbd>9</kbd> concept</span><span><kbd>T</kbd> next taste</span></div>
 </header>
 
 <div class="bench">
@@ -110,7 +105,6 @@ body[data-shape="round"] .btns button{border-radius:29px}
             <button type="button" id="btn-cancel">Cancel</button>
             <button type="button" class="ok" id="btn-confirm">Confirm</button>
           </div>
-          <div class="toast" id="toast" aria-live="polite">Press a button to hear the selected concept.</div>
         </div>
       </div>
     </div>
@@ -124,6 +118,7 @@ body[data-shape="round"] .btns button{border-radius:29px}
   <section class="pick" aria-label="Concepts">
     <div class="seg" id="seg" role="group" aria-label="Taste"></div>
     <div class="tabs" id="tabs" role="tablist" aria-label="Concept"></div>
+    <div class="keys"><span class="label">Key commands:</span><span><kbd>Enter</kbd> confirm</span><span><kbd>Esc</kbd> cancel</span><span><kbd>1</kbd> to <kbd>9</kbd> concept</span><span><kbd>T</kbd> next taste</span></div>
   </section>
 </div>
 
@@ -134,7 +129,6 @@ body[data-shape="round"] .btns button{border-radius:29px}
 /* All content comes from sounds.json (same folder). See README.md for its format. */
 const CONFIG_URL = "sounds.json";
 const ROLES = ["cancel", "confirm"];
-const IDLE = "Press a button to hear the selected concept.";
 const $ = id => document.getElementById(id);
 let cfg = null, taste = 0, current = 0, ctx = null, master = null, resetTimer = 0;
 const sounds = {};   // file path -> {state:"loading"|"ready"|"missing", raw, buffer, ms20, centroid}
@@ -217,16 +211,13 @@ async function play(c, role){
     $("last").textContent = meta(e.file) || e.file;
   }catch(err){ $("loadmsg").innerHTML = ""; $("loadmsg").appendChild(el("span", "err", "This browser could not play " + e.file + ". Click the page once and try again, or check the file format.")); }
 }
-function press(role){
-  const c = concepts()[current]; play(c, role);
-  const d = $("dialog"), toast = $("toast"), dlg = cfg.dialog || {};
+// fromKey: Enter or Esc gives the button the same pressed look as a click
+function press(role, fromKey){
+  play(concepts()[current], role);
   clearTimeout(resetTimer);
-  d.classList.remove("is-ok", "is-no"); void d.offsetWidth;
-  d.classList.add(role === "confirm" ? "is-ok" : "is-no");
-  toast.className = "toast" + (role === "cancel" ? " no" : "");
-  toast.textContent = role === "confirm" ? (dlg.confirmed || "Confirmed.") : (dlg.cancelled || "Cancelled.");
+  if(fromKey){ const b = $("btn-" + role); b.classList.add("pressed"); setTimeout(() => b.classList.remove("pressed"), 120); }
   setGauge(role === "confirm" ? "confirmed" : "cancelled");
-  resetTimer = setTimeout(() => { d.classList.remove("is-ok", "is-no"); toast.className = "toast"; toast.textContent = IDLE; setGauge("idle"); }, 1400);
+  resetTimer = setTimeout(() => setGauge("idle"), 1400);
 }
 // optional dialog.gauge: { "idle": 80, "confirmed": 80, "cancelled": 100 } in percent; left out = no gauge
 function setGauge(state){
@@ -276,8 +267,8 @@ $("btn-cancel").addEventListener("click", () => cfg && press("cancel"));
 $("vol").addEventListener("input", setVol);
 document.addEventListener("keydown", e => {
   if(!cfg || e.target.tagName === "INPUT" || e.metaKey || e.ctrlKey || e.altKey) return;
-  if(e.key === "Enter" && e.target.tagName !== "BUTTON"){ e.preventDefault(); press("confirm"); }
-  else if(e.key === "Escape"){ e.preventDefault(); press("cancel"); }
+  if(e.key === "Enter" && e.target.tagName !== "BUTTON"){ e.preventDefault(); press("confirm", true); }
+  else if(e.key === "Escape"){ e.preventDefault(); press("cancel", true); }
   else if(e.key >= "1" && e.key <= "9" && +e.key <= concepts().length){ current = +e.key - 1; render(); }
   else if(e.key === "t" || e.key === "T"){ taste = (taste + 1) % cfg.tastes.length; render(); }
 });

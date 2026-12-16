@@ -2,9 +2,7 @@
   "title": "Confirm and cancel sound concepts",
   "dialog": {
     "question": "Faster route found. Save 6 min?",
-    "body": "Slow traffic ahead on your current route. The new one is 4 km longer.",
-    "confirmed": "Rerouting. You save 6 min.",
-    "cancelled": "Keeping your current route."
+    "body": "Slow traffic ahead on your current route. The new one is 4 km longer."
   },
   "notes": [
     {
