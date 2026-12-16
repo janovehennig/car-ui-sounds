@@ -277,6 +277,7 @@ def main():
         msg = page.inner_text("#loadmsg")
         check(page.locator("#loadmsg .err").count() == 1 and "line" in msg.lower() and "column" in msg.lower(),
               f"error with line and column: {msg!r}")
+        check(page.locator("#notes").is_hidden(), "no empty design rules box when sounds.json is broken")
         httpd.shutdown()
 
         browser.close()

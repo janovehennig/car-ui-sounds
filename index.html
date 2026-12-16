@@ -120,6 +120,7 @@ body[data-shape="round"] .btns button{border-radius:29px}
 .seg button{white-space:nowrap;border:0;border-radius:10px;background:transparent;padding:0 14px;min-height:44px;display:flex;align-items:center;justify-content:flex-start;gap:8px;font:600 16px var(--display);color:var(--muted);text-align:left}
 .seg svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .seg button[aria-pressed="true"],.tab[aria-selected="true"]{background:var(--raised);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.seg:empty,.tabs:empty{display:none}   /* before sounds.json loads, or when it is broken */
 .devbar{display:flex;align-items:center;gap:14px;font-size:16px}
 .devbar[hidden]{display:none}
 .devbar .seg{flex:1;flex-direction:row}
@@ -205,7 +206,7 @@ body.locked .bench,body.locked .notes,body.locked .keys{display:none}
   </section>
 </div>
 
-<footer class="notes" id="notes"><h2 id="notes-title"></h2><div class="notes-list" id="notes-list"></div></footer>
+<footer class="notes" id="notes" hidden><h2 id="notes-title"></h2><div class="notes-list" id="notes-list"></div></footer>
 
 <div class="keys"><span class="label" data-i18n="keyCommands">Keyboard shortcuts:</span><span><kbd>Enter</kbd> <span data-i18n="kConfirm">confirm</span></span><span><kbd>Esc</kbd> <span data-i18n="kCancel">cancel</span></span><span><kbd>1</kbd> <span data-i18n="kTo">to</span> <kbd>9</kbd> <span data-i18n="kConcept">concept</span></span><span><kbd>T</kbd> <span data-i18n="kTaste">next sound family</span></span><span id="bankkeys" hidden></span></div>
 </div>

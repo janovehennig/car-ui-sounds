@@ -51,7 +51,7 @@ You never need to touch `index.html`.
 | `notes_title` | top level | no | Heading above the `notes` blocks, for example "Design rules for all concepts". Left out, no heading. |
 | `notes` | top level | no | List of blocks at the foot of the page: `{ "title", "text" }` for a paragraph, `{ "title", "points": [ ... ] }` for bullet points, or both. |
 | `label` | taste | yes | Name in the "Sound family" list. With one taste the list is hidden and the other steps renumber. |
-| `icon` | taste | no | Small icon before the label on the taste switch: `"spark"` or `"leaf"`. Left out or unknown, no icon is shown. |
+| `icon` | taste | no | Small icon before the label in the "Sound family" list: `"spark"` or `"leaf"`. Left out or unknown, no icon is shown. |
 | `id_prefix` | taste | no | Dev view only. Prefix for sound IDs, for example `"f"`. Default: the first letter of `label`. |
 | `accent` | taste | no | `"cool"`, `"warm"` or a hex colour such as `"#7a4fd0"`. |
 | `shape` | taste | no | `"sharp"` or `"round"` corners on the display dialog. |
