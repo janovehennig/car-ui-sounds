@@ -505,15 +505,7 @@ def b_o4_cancel():                                   # muted ghost notes, down a
     place(buf, 0.70 * pluck(739.99, 0.10, 0.90, 1500), 0.055)
     return room(lp(buf, 2800), tau=0.015, length=0.05, mix_db=-29, lo=300, hi=3500)
 
-def b_o5_confirm():                                  # two pan-pipe toots, up a fourth
-    buf = np.zeros(int(SR * 0.2))
-    place(buf, 0.85 * blown(1174.66 * np.ones(int(0.08 * SR)), 0.08, 0.006, 0.030, air=0.3), 0.0)
-    place(buf, 1.00 * blown(1567.98 * np.ones(int(0.09 * SR)), 0.09, 0.006, 0.030, air=0.3), 0.075)
-    return room(buf, tau=0.02, length=0.07, mix_db=-26, lo=400, hi=5000)
 
-def b_o5_cancel():                                   # one toot gliding down a tone
-    f = glide(987.77, 880.0, 0.11)
-    return room(lp(blown(f, 0.11, 0.006, 0.040, air=0.45), 3000), tau=0.015, length=0.05, mix_db=-28, lo=300, hi=3500)
 
 
 # ---------- bank c: Warm ----------
@@ -642,15 +634,7 @@ def c_o4_cancel():                                   # thumb-muted, down a major
     place(buf, 0.75 * pluck(659.26, 0.13, 0.90, 800), 0.080)
     return room(lp(buf, 2000), tau=0.04, length=0.12, mix_db=-21, lo=300, hi=3000)
 
-def c_o5_confirm():                                  # bottle breath sliding up a major third
-    d = 0.28
-    f = slur(880.0, 1108.73, d, 0.120, 0.012)
-    return room(blown(f, d, 0.040, 0.080, air=0.6), tau=0.05, length=0.18, mix_db=-17, lo=400, hi=5000)
 
-def c_o5_cancel():                                   # air-heavy sigh down a minor third
-    d = 0.24
-    f = glide(698.46, 587.33, d, 1.2)
-    return room(lp(blown(f, d, 0.025, 0.120, air=0.9), 2400), tau=0.04, length=0.14, mix_db=-20, lo=300, hi=3000)
 
 
 # =====================================================================
@@ -731,6 +715,79 @@ def keep_stream(old_fn, new_fn):
     return run
 
 CONCEPTS[2] = ("futuristic", 3, "vowel", keep_stream(f3_confirm, a_vowel_confirm), keep_stream(f3_cancel, a_vowel_cancel))
+
+
+# =====================================================================
+# Organic 5 "Breath", re-imagined in all banks: blown pipe with audible air; the gentlest.
+# a: air becomes a note (confirm) or a note becomes air (cancel). b: shakuhachi. c: ocarina.
+# =====================================================================
+def tone_air(f, dur, attack, release, tone_c, air_c, harm=(1.0, 0.2, 0.07), band=(0.7, 2.2)):
+    """Pipe tone plus band-limited breath, each with its own level curve over time."""
+    x = t(dur)
+    ph = phase(f)
+    tone = sum(a * np.sin((n + 1) * ph) for n, a in enumerate(harm))
+    fm = float(np.mean(f))
+    air = bp(rng.standard_normal(len(x)), fm * band[0], fm * band[1])
+    air = air / np.abs(air).max()
+    a = np.minimum(x / attack, 1.0) * np.minimum((dur - x) / release, 1.0)
+    return (tone * tone_c + air * air_c) * a
+
+def a_o5_confirm():                                  # breath condenses into a tone that rises a fourth
+    d = 0.24
+    x = t(d)
+    f = slur(783.99, 1046.5, d, 0.110, 0.010)                                 # G5 -> C6
+    tone_c = np.clip((x - 0.015) / 0.06, 0, 1)
+    air_c = 0.25 + 0.9 * np.exp(-x / 0.04)
+    return room(tone_air(f, d, 0.015, 0.090, tone_c, air_c), tau=0.05, length=0.18, mix_db=-19, lo=400, hi=5000)
+
+def a_o5_cancel():                                   # the tone dissolves into breath, sighing down a minor third
+    d = 0.2
+    x = t(d)
+    f = glide(698.46, 587.33, d, 1.3)                                         # F5 -> D5
+    tone_c = np.exp(-x / 0.05)
+    air_c = 0.25 + 0.6 * np.clip(x / 0.08, 0, 1)
+    return room(lp(tone_air(f, d, 0.012, 0.120, tone_c, air_c), 3000), tau=0.035, length=0.12, mix_db=-23, lo=300, hi=3500)
+
+def b_o5_confirm():                                  # shakuhachi: breathy attack, scoop up into A5, step up to D6
+    d = 0.24
+    x = t(d)
+    scoop = 2 ** (-2.0 * np.exp(-x / 0.015) / 12)                             # kari: bend up into the note
+    step = (1174.66 / 880.0) ** (1 / (1 + np.exp(-(x - 0.12) / 0.008)))
+    vib = 1 + 0.004 * np.sin(2 * np.pi * 5.5 * x) * np.clip((x - 0.13) / 0.05, 0, 1)
+    f = 880.0 * scoop * step * vib
+    tone_c = np.clip(x / 0.012, 0, 1)
+    air_c = 0.45 + 1.3 * np.exp(-x / 0.02)                                    # muraiki: noisy attack
+    return room(tone_air(f, d, 0.008, 0.080, tone_c, air_c, harm=(1.0, 0.3, 0.12), band=(0.6, 3.0)),
+                tau=0.05, length=0.18, mix_db=-20, lo=400, hi=5000)
+
+def b_o5_cancel():                                   # shakuhachi: G5 bends down a whole tone, air takes over
+    d = 0.18
+    x = t(d)
+    f = 783.99 * 2 ** (-2.0 * np.clip(x / 0.12, 0, 1) ** 1.5 / 12)            # meri: bend down
+    tone_c = np.exp(-x / 0.07)
+    air_c = 0.5 + 0.6 * np.clip(x / 0.1, 0, 1)
+    return room(lp(tone_air(f, d, 0.008, 0.100, tone_c, air_c, harm=(1.0, 0.25, 0.08), band=(0.6, 2.5)), 2800),
+                tau=0.035, length=0.12, mix_db=-23, lo=300, hi=3500)
+
+def c_o5_confirm():                                  # ocarina: round tone slurring up a major sixth
+    d = 0.24
+    x = t(d)
+    f = slur(659.26, 1108.73, d, 0.100, 0.006)                                # E5 -> C#6
+    tone_c = np.ones(len(x))
+    air_c = 0.12 + 0.6 * np.exp(-x / 0.01)                                    # soft puff, then nearly pure
+    return room(tone_air(f, d, 0.020, 0.080, tone_c, air_c, harm=(1.0, 0.06, 0.02), band=(0.8, 2.0)),
+                tau=0.05, length=0.18, mix_db=-18, lo=400, hi=5000)
+
+def c_o5_cancel():                                   # ocarina: soft slide down a major third
+    d = 0.18
+    x = t(d)
+    f = glide(880.0, 698.46, d, 1.0)                                          # A5 -> F5
+    tone_c = np.ones(len(x))
+    air_c = 0.15 + 0.4 * np.exp(-x / 0.01)
+    return room(lp(tone_air(f, d, 0.015, 0.100, tone_c, air_c, harm=(1.0, 0.05, 0.0), band=(0.8, 1.8)), 2400),
+                tau=0.04, length=0.12, mix_db=-21, lo=300, hi=3000)
+
+CONCEPTS[9] = ("organic", 5, "breath", a_o5_confirm, a_o5_cancel)
 
 
 SLUGS = [("futuristic", 1, "step"), ("futuristic", 2, "glass"), ("futuristic", 3, "vowel"), ("futuristic", 4, "bloom"),

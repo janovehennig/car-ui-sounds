@@ -216,11 +216,11 @@
           "idea": "A blown pipe with audible air and a soft onset. The gentlest option.",
           "confirm": {
             "file": "sounds/organic_5_breath_confirm.wav",
-            "note": "A slur up a major third, G5 to B5"
+            "note": "Breath condenses into a flute tone that rises a fourth, G5 to C6"
           },
           "cancel": {
             "file": "sounds/organic_5_breath_cancel.wav",
-            "note": "A sigh falling a minor third"
+            "note": "An F5 that dissolves into breath while it sighs down to D5"
           },
           "banks": {
             "b": { "confirm": "sounds/b/organic_5_breath_confirm.wav", "cancel": "sounds/b/organic_5_breath_cancel.wav" },
