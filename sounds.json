@@ -16,17 +16,17 @@
     {
       "title": "Spectral",
       "points": [
-        "Most energy sits between 500 Hz and 4 kHz, where the ear is most sensitive.",
-        "Little energy below 500 Hz. Road, tyre and engine noise cover that range while driving.",
-        "Little energy above 4 kHz. It can sound harsh, and many older drivers hear less of it."
+        "Most energy sits where the ear is most sensitive.",
+        "Little energy in the range road noise covers while driving.",
+        "Little energy above 4 kHz, to avoid harshness."
       ]
     },
     {
       "title": "Temporal",
       "points": [
-        "Every sound ends within 300 ms, so it stays tied to the touch and does not pull attention from the road.",
-        "Cancel is shorter than confirm in every pair, so a no is over quickly.",
-        "Short tails keep repeated presses from piling up, which matters for a prompt that appears often."
+        "Every sound ends within 300 ms to stay tied to the touch.",
+        "Cancel is always shorter than confirm.",
+        "Short tails keep repeated presses from overlapping."
       ]
     }
   ],

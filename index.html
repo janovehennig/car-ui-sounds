@@ -43,6 +43,7 @@ kbd{font:500 15px var(--body);border:1px solid var(--line);border-bottom-width:2
   box-shadow:0 18px 40px -22px rgba(0,0,0,.55);aspect-ratio:21/9;min-height:340px;display:flex;flex-direction:column;overflow:hidden;font-family:var(--display)}
 .status{display:flex;justify-content:space-between;gap:12px;padding:12px 18px;font-size:15px;color:var(--screen-muted);font-variant-numeric:tabular-nums}
 .status b{color:var(--screen-ink);font-weight:500}
+@media (max-width:700px){.screen{aspect-ratio:auto;min-height:0}}
 .mid{flex:1;display:grid;align-items:center;padding:8px 18px 22px}
 .dialog{width:100%;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);padding:22px;display:flex;flex-direction:column;gap:14px;
   border-radius:6px;transition:border-radius .25s ease}
@@ -54,7 +55,7 @@ body[data-shape="round"] .dialog{border-radius:26px}
 .gauge i{display:block;height:100%;width:0;background:var(--screen-accent,var(--accent));border-radius:inherit;transition:width .35s ease}
 .btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
 .btns button{height:64px;font:600 21px var(--display);letter-spacing:.02em;border-radius:4px;border:1.5px solid rgba(255,255,255,.3);background:transparent;color:var(--screen-ink);
-  transition:transform .08s ease,background .15s ease,border-radius .25s ease}
+  transition:transform .08s ease,background .15s ease,border-radius .25s ease;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 body[data-shape="round"] .btns button{border-radius:29px}
 .btns button:active,.btns button.pressed{transform:scale(.97)}
 .btns .ok{background:var(--screen-accent,var(--accent));border-color:var(--screen-accent,var(--accent));color:var(--on-screen-accent,#06141a)}
@@ -212,11 +213,15 @@ async function play(c, role){
     $("last").textContent = meta(e.file) || e.file;
   }catch(err){ $("loadmsg").innerHTML = ""; $("loadmsg").appendChild(el("span", "err", "This browser could not play " + e.file + ". Click the page once and try again, or check the file format.")); }
 }
-// fromKey: Enter or Esc gives the button the same pressed look as a click
+// Pressed look: set by script, because iOS Safari often skips :active on tap. Shown for at least 120 ms.
+function pressDown(b){ clearTimeout(b._up); b.classList.add("pressed"); b._down = performance.now(); }
+function pressUp(b){ if(!b._down) return; const left = Math.max(0, 120 - (performance.now() - b._down)); b._down = 0;
+  b._up = setTimeout(() => b.classList.remove("pressed"), left); }
+// fromKey: Enter or Esc gives the button the same pressed look as a tap
 function press(role, fromKey){
   play(concepts()[current], role);
   clearTimeout(resetTimer);
-  if(fromKey){ const b = $("btn-" + role); b.classList.add("pressed"); setTimeout(() => b.classList.remove("pressed"), 120); }
+  if(fromKey){ const b = $("btn-" + role); pressDown(b); pressUp(b); }
   setGauge(role === "confirm" ? "confirmed" : "cancelled");
   resetTimer = setTimeout(() => setGauge("idle"), 1400);
 }
@@ -268,6 +273,9 @@ function render(){
 
 $("btn-confirm").addEventListener("click", () => cfg && press("confirm"));
 $("btn-cancel").addEventListener("click", () => cfg && press("cancel"));
+["btn-confirm", "btn-cancel"].forEach(id => { const b = $(id);
+  b.addEventListener("pointerdown", () => pressDown(b));
+  ["pointerup", "pointercancel", "pointerleave"].forEach(t => b.addEventListener(t, () => pressUp(b))); });
 $("vol").addEventListener("input", setVol);
 document.addEventListener("keydown", e => {
   if(!cfg || e.target.tagName === "INPUT" || e.metaKey || e.ctrlKey || e.altKey) return;

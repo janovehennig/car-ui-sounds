@@ -145,6 +145,21 @@ def main():
         check(" ms · centre " in last and last.endswith(" kHz"), f"last played shows measurements: {last!r}")
         check(page.locator("#brief").count() == 0, "no brief panel")
         check(not errors, f"no script errors {errors or ''}")
+
+        print("1b. phone, 390 px with touch")
+        phone = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+        phone.goto(url)
+        phone.wait_for_function("() => !document.getElementById('loadmsg').textContent.startsWith('Loading')", timeout=20000)
+        phone.screenshot(path=str(OUT / "1_phone.png"), full_page=True)
+        fits = phone.evaluate("""() => { const s = document.querySelector('.screen').getBoundingClientRect(),
+            d = document.getElementById('dialog').getBoundingClientRect(); return d.bottom <= s.bottom && d.right <= s.right; }""")
+        check(fits, "dialog fits inside the screen")
+        box = phone.locator("#btn-confirm").bounding_box()
+        phone.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        cls = phone.get_attribute("#btn-confirm", "class") or ""
+        check("pressed" in cls.split(), f"tapped button shows pressed look (class {cls!r})")
+        phone.wait_for_timeout(400)
+        check("pressed" not in (phone.get_attribute("#btn-confirm", "class") or ""), "pressed look clears after tap")
         httpd.shutdown()
 
         print("2. extended config")
