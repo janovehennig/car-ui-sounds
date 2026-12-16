@@ -32,8 +32,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .head{display:flex;flex-direction:column;gap:6px}
 .head h1{font-size:34px;line-height:1.1}
 .head p{margin:0;color:var(--muted);max-width:68ch}
-.keys{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted)}
-kbd{font:500 12px var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--panel);color:var(--ink)}
+.head p:empty{display:none}
+.keys{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:4px;font-size:16px;color:var(--muted)}
+.keys .label{color:var(--ink);font-weight:600}
+kbd{font:500 15px var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 8px;background:var(--panel);color:var(--ink)}
 
 .bench{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
 @media (max-width:860px){.bench{grid-template-columns:1fr}}
@@ -101,7 +103,7 @@ body[data-shape="round"] .btns button{border-radius:29px}
 <header class="head">
   <h1 id="title">Confirm and cancel sound concepts</h1>
   <p id="intro"></p>
-  <div class="keys"><span><kbd>Enter</kbd> confirm</span><span><kbd>Esc</kbd> cancel</span><span><kbd>1</kbd> to <kbd>9</kbd> concept</span><span><kbd>T</kbd> next taste</span></div>
+  <div class="keys"><span class="label">Key commands:</span><span><kbd>Enter</kbd> confirm</span><span><kbd>Esc</kbd> cancel</span><span><kbd>1</kbd> to <kbd>9</kbd> concept</span><span><kbd>T</kbd> next taste</span></div>
 </header>
 
 <div class="bench">

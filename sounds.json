@@ -1,6 +1,5 @@
 {
   "title": "Confirm and cancel sound concepts",
-  "intro": "Concepts for a car interface in two tastes. Choose a concept, then press the buttons on the display to hear its sounds where they belong. All samples are early sketches synthesised in code.",
   "dialog": {
     "question": "Dim the display to 80 %?",
     "body": "Lower brightness is easier on the eyes when driving at night.",
