@@ -1,44 +1,66 @@
 {
-  "title": "Confirm and cancel sound concepts",
+  "password_sha256": "6ae6a58520a695ba1083f8108a86f4b4d1efce8c005f847178b8e3535f20d116",
+  "title": { "en": "Confirm and cancel sound concepts", "ja": "確定音とキャンセル音のコンセプト" },
   "dialog": {
-    "question": "Faster route found. Save 6 min?",
-    "body": "Slow traffic ahead on your current route. The new one is 4 km longer."
+    "question": { "en": "Faster route found. Save 6 min?", "ja": "より速いルートが見つかりました。6分短縮しますか？" },
+    "body": { "en": "Slow traffic ahead on your current route. The new one is 4 km longer.", "ja": "現在のルートの先で渋滞しています。新しいルートは 4 km 長くなります。" }
   },
   "notes": [
     {
-      "title": "Syntax",
-      "points": [
-        "Confirm rises or opens.",
-        "Cancel falls or closes.",
-        "Cancel is never dissonant, so it never reads as an error."
-      ]
+      "title": { "en": "Syntax", "ja": "構文" },
+      "points": {
+        "en": [
+          "Confirm rises or opens.",
+          "Cancel falls or closes.",
+          "Cancel is never dissonant, so it never reads as an error."
+        ],
+        "ja": [
+          "確定は上昇する、または開く。",
+          "キャンセルは下降する、または閉じる。",
+          "キャンセルは不協和にならず、エラーには聞こえない。"
+        ]
+      }
     },
     {
-      "title": "Spectral",
-      "points": [
-        "Most energy sits where the ear is most sensitive.",
-        "Little energy in the range road noise covers while driving.",
-        "Little energy above 4 kHz, to avoid harshness."
-      ]
+      "title": { "en": "Spectral", "ja": "スペクトル" },
+      "points": {
+        "en": [
+          "Most energy sits where the ear is most sensitive.",
+          "Little energy in the range road noise covers while driving.",
+          "Little energy above 4 kHz, to avoid harshness."
+        ],
+        "ja": [
+          "エネルギーの大部分は、耳が最も敏感な帯域にある。",
+          "走行中のロードノイズに埋もれる帯域には、エネルギーが少ない。",
+          "耳障りにならないよう、4 kHz 以上のエネルギーは少ない。"
+        ]
+      }
     },
     {
-      "title": "Temporal",
-      "points": [
-        "Every sound ends within 300 ms to stay tied to the touch.",
-        "Cancel is always shorter than confirm.",
-        "Short tails keep repeated presses from overlapping."
-      ]
+      "title": { "en": "Temporal", "ja": "時間" },
+      "points": {
+        "en": [
+          "Every sound ends within 300 ms to stay tied to the touch.",
+          "Cancel is always shorter than confirm.",
+          "Short tails keep repeated presses from overlapping."
+        ],
+        "ja": [
+          "すべての音は 300 ms 以内に終わり、タッチと結びついたままになる。",
+          "キャンセルは常に確定より短い。",
+          "余韻が短いため、続けて押しても音が重ならない。"
+        ]
+      }
     }
   ],
   "tastes": [
     {
-      "label": "Futuristic / Synthetic",
+      "label": { "en": "Futuristic / Synthetic", "ja": "フューチャリスティック / シンセティック" },
       "icon": "spark",
       "accent": "cool",
       "shape": "sharp",
       "concepts": [
         {
-          "name": "Step",
+          "name": { "en": "Step", "ja": "ステップ" },
           "idea": "Two FM notes. The interval tells the story: up a fifth for yes, down a fourth for no.",
           "confirm": {
             "file": "sounds/futuristic_1_step_confirm.wav",
@@ -54,7 +76,7 @@
           }
         },
         {
-          "name": "Glass",
+          "name": { "en": "Glass", "ja": "グラス" },
           "idea": "One note only. The pitch bend inside it carries the meaning, which suits frequent use.",
           "confirm": {
             "file": "sounds/futuristic_2_glass_confirm.wav",
@@ -70,15 +92,15 @@
           }
         },
         {
-          "name": "Pulse",
+          "name": { "en": "Pulse", "ja": "パルス" },
           "idea": "Rhythm carries the meaning, not pitch.",
           "confirm": {
             "file": "sounds/futuristic_3_pulse_confirm.wav",
-            "note": "Two pulses on A5, the second louder and brighter"
+            "note": "Two noise bursts, the second louder and brighter"
           },
           "cancel": {
             "file": "sounds/futuristic_3_pulse_cancel.wav",
-            "note": "One pulse on E5, then nothing"
+            "note": "One darker noise burst, then nothing"
           },
           "banks": {
             "b": { "confirm": "sounds/b/futuristic_3_pulse_confirm.wav", "cancel": "sounds/b/futuristic_3_pulse_cancel.wav" },
@@ -86,7 +108,7 @@
           }
         },
         {
-          "name": "Bloom",
+          "name": { "en": "Bloom", "ja": "ブルーム" },
           "idea": "Harmony in place of melody, with a soft attack. Calm and premium.",
           "confirm": {
             "file": "sounds/futuristic_4_bloom_confirm.wav",
@@ -102,7 +124,7 @@
           }
         },
         {
-          "name": "Tick",
+          "name": { "en": "Tick", "ja": "ティック" },
           "idea": "Minimal and close to a haptic click, under 100 ms. For controls pressed many times per drive.",
           "confirm": {
             "file": "sounds/futuristic_5_tick_confirm.wav",
@@ -120,13 +142,13 @@
       ]
     },
     {
-      "label": "Organic / Nature-Inspired",
+      "label": { "en": "Organic / Nature-Inspired", "ja": "オーガニック / ネイチャー・インスパイアード" },
       "icon": "leaf",
       "accent": "warm",
       "shape": "round",
       "concepts": [
         {
-          "name": "Wood",
+          "name": { "en": "Wood", "ja": "ウッド" },
           "idea": "Struck wood: familiar, warm and short by nature.",
           "confirm": {
             "file": "sounds/organic_1_wood_confirm.wav",
@@ -142,7 +164,7 @@
           }
         },
         {
-          "name": "Water",
+          "name": { "en": "Water", "ja": "ウォーター" },
           "idea": "A water drop rises in pitch by physics, so it already sounds like yes.",
           "confirm": {
             "file": "sounds/organic_2_water_confirm.wav",
@@ -158,7 +180,7 @@
           }
         },
         {
-          "name": "Bird",
+          "name": { "en": "Bird", "ja": "バード" },
           "idea": "A short call in the range where hearing is most sensitive and easy to locate.",
           "confirm": {
             "file": "sounds/organic_3_bird_confirm.wav",
@@ -174,7 +196,7 @@
           }
         },
         {
-          "name": "Pluck",
+          "name": { "en": "Pluck", "ja": "プラック" },
           "idea": "One plucked string, two touches: open and ringing for yes, hand-muted for no.",
           "confirm": {
             "file": "sounds/organic_4_pluck_confirm.wav",
@@ -190,7 +212,7 @@
           }
         },
         {
-          "name": "Breath",
+          "name": { "en": "Breath", "ja": "ブレス" },
           "idea": "A blown pipe with audible air and a soft onset. The gentlest option.",
           "confirm": {
             "file": "sounds/organic_5_breath_confirm.wav",

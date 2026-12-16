@@ -655,54 +655,55 @@ def c_o5_cancel():                                   # air-heavy sigh down a min
 
 # =====================================================================
 # Futuristic 3 "Pulse" replaces "Sweep" in all banks: rhythm carries the meaning, not pitch.
-# Confirm: two pulses, accent on the second ("da-DUM"). Cancel: one pulse, lower and darker.
+# No pitch: noise (a), metallic FM (b), soft noise with a metallic hint (c).
+# Confirm: two pulses, accent on the second ("da-DUM"). Cancel: one pulse, darker.
 # =====================================================================
-def square(f, dur, top=5000):
-    """Band-limited square (odd harmonics)."""
+def burst(dur, lo, hi, attack, tau):
+    """Band-passed noise burst: no pitch."""
     x = t(dur)
-    ph = 2 * np.pi * f * x
-    out = np.zeros(len(x))
-    for n in range(1, int(top / f) + 1, 2):
-        out += np.sin(n * ph) / n
-    return out
+    return bp(rng.standard_normal(len(x)), lo, hi) * np.minimum(x / attack, 1.0) * np.exp(-np.maximum(x - attack, 0) / tau)
 
-def tone_pulse(f, dur, attack, tau, top=5000, sine_mix=0.5):
+def metal(fc, dur, attack, tau, ratio=1.414, idx0=6.0, idx_tau=0.02):
+    """FM with an irrational ratio and a high index: clangy, inharmonic, no clear pitch."""
     x = t(dur)
-    body = (1 - sine_mix) * square(f, dur, top) + sine_mix * np.sin(2 * np.pi * f * x)
-    return body * np.minimum(x / attack, 1.0) * np.exp(-np.maximum(x - attack, 0) / tau)
+    idx = idx0 * np.exp(-x / idx_tau) + 1.5
+    ph = 2 * np.pi * fc * x
+    out = np.sin(ph + idx * np.sin(ratio * ph)) + 0.6 * np.sin(1.73 * ph + 0.7 * idx * np.sin(2.31 * ph))
+    return out * np.minimum(x / attack, 1.0) * np.exp(-np.maximum(x - attack, 0) / tau)
 
-def a_pulse_confirm():                               # da-DUM on A5, second brighter and louder
-    buf = np.zeros(int(SR * 0.26))
-    place(buf, 0.40 * tone_pulse(880.0, 0.09, 0.002, 0.025, top=3000), 0.0)
-    place(buf, 1.00 * tone_pulse(880.0, 0.16, 0.002, 0.050, top=4500, sine_mix=0.35), 0.070)
-    return room(lp(buf, 4500), tau=0.035, length=0.12, mix_db=-22)
+def a_pulse_confirm():                               # noise da-DUM: second burst brighter and louder
+    buf = np.zeros(int(SR * 0.24))
+    place(buf, 0.45 * burst(0.08, 900, 2500, 0.001, 0.020), 0.0)
+    place(buf, 1.00 * burst(0.14, 1300, 3600, 0.001, 0.040), 0.070)
+    return room(buf, tau=0.03, length=0.10, mix_db=-22)
 
-def a_pulse_cancel():                                # one pulse on E5, accent then gone
+def a_pulse_cancel():                                # one darker noise burst, then nothing
+    buf = np.zeros(int(SR * 0.14))
+    place(buf, burst(0.10, 600, 2000, 0.001, 0.028), 0.0)
+    return room(lp(buf, 2200), tau=0.02, length=0.07, mix_db=-25)
+
+def b_pulse_confirm():                               # metallic FM da-DUM, tight
     buf = np.zeros(int(SR * 0.16))
-    place(buf, tone_pulse(659.26, 0.12, 0.002, 0.035, top=2500), 0.0)
-    return room(lp(buf, 2500), tau=0.025, length=0.08, mix_db=-25)
+    place(buf, 0.45 * metal(850, 0.05, 0.0005, 0.012, idx0=3.0), 0.0)
+    place(buf, 1.00 * metal(850, 0.10, 0.0005, 0.030, idx0=5.0), 0.045)
+    return room(lp(buf, 3500, order=4), tau=0.015, length=0.05, mix_db=-28)
 
-def b_pulse_confirm():                               # tight electronic da-DUM
-    buf = np.zeros(int(SR * 0.16))
-    place(buf, 0.40 * tone_pulse(1046.5, 0.05, 0.0006, 0.012, top=4000, sine_mix=0.3), 0.0)
-    place(buf, 1.00 * tone_pulse(1046.5, 0.09, 0.0006, 0.028, top=4500, sine_mix=0.2), 0.045)
-    return room(buf, tau=0.015, length=0.05, mix_db=-28)
-
-def b_pulse_cancel():                                # one clipped pulse
+def b_pulse_cancel():                                # one dull metallic hit
     buf = np.zeros(int(SR * 0.08))
-    place(buf, tone_pulse(783.99, 0.06, 0.0006, 0.018, top=2800, sine_mix=0.3), 0.0)
-    return room(lp(buf, 2800), tau=0.012, length=0.04, mix_db=-30)
+    place(buf, metal(600, 0.06, 0.0005, 0.016, idx0=2.5), 0.0)
+    return room(lp(buf, 2500), tau=0.012, length=0.04, mix_db=-30)
 
-def c_pulse_confirm():                               # soft, muted da-DUM
+def c_pulse_confirm():                               # soft noise puffs with a faint metallic shimmer
     buf = np.zeros(int(SR * 0.3))
-    place(buf, 0.45 * tone_pulse(783.99, 0.12, 0.008, 0.040, top=2500, sine_mix=0.7), 0.0)
-    place(buf, 1.00 * tone_pulse(783.99, 0.20, 0.008, 0.075, top=3000, sine_mix=0.6), 0.090)
-    return room(lp(buf, 3000), tau=0.05, length=0.16, mix_db=-17)
+    place(buf, 0.45 * burst(0.12, 700, 1800, 0.008, 0.035), 0.0)
+    second = burst(0.20, 900, 3000, 0.008, 0.070) + 0.12 * metal(1300, 0.20, 0.008, 0.060, idx0=3.0)
+    place(buf, 1.00 * second, 0.090)
+    return room(lp(buf, 3200), tau=0.05, length=0.16, mix_db=-17)
 
-def c_pulse_cancel():                                # one soft pulse
+def c_pulse_cancel():                                # one soft, muffled puff
     buf = np.zeros(int(SR * 0.2))
-    place(buf, tone_pulse(587.33, 0.16, 0.008, 0.045, top=1800, sine_mix=0.7), 0.0)
-    return room(lp(buf, 1800), tau=0.04, length=0.12, mix_db=-20)
+    place(buf, burst(0.16, 500, 1400, 0.008, 0.040), 0.0)
+    return room(lp(buf, 1600), tau=0.04, length=0.12, mix_db=-20)
 
 def keep_stream(old_fn, new_fn):
     """Render new_fn with its own noise generator, and run old_fn only to advance the shared one.

@@ -43,6 +43,7 @@ You never need to touch `index.html`.
 
 | Field | Where | Required | Meaning |
 | --- | --- | --- | --- |
+| `password_sha256` | top level | no | Turns on the password screen. Set it with `tools/set_password.py`, never by hand. |
 | `title`, `intro` | top level | no | Page heading and the paragraph under it. |
 | `dialog.question`, `dialog.body` | top level | no | Text on the mock car display. |
 | `dialog.gauge` | top level | no | A bar on the display, in percent: `{ "idle": 80, "confirmed": 80, "cancelled": 100 }`. Use it for level settings such as brightness. Left out, no bar is shown. |
@@ -108,7 +109,27 @@ not to index it, but that is a request, not access control.
 | `index.html` | The page. Loads fonts from Google Fonts and nothing else from outside. |
 | `sounds.json` | All content: texts, tastes, concepts and which file plays where. |
 | `sounds/` | The audio files. The original 20 are 48 kHz, 16-bit, mono WAV. |
+| `tools/set_password.py` | Sets, changes or removes the page password. |
 | `tools/make_sounds.py` | Optional. The Python script that synthesised the original samples, banks a, b and c. |
+
+## Languages
+
+The page has English and Japanese. The switch is at the top right; the first visit follows the
+browser language, and `?lang=ja` or `?lang=en` in the address picks one.
+
+- Any text field in `sounds.json` can be one string, or one text per language:
+  `"name": { "en": "Step", "ja": "ステップ" }`. A missing language falls back to English.
+- `points` in `notes` works the same way, with a list per language.
+
+## Password
+
+The page asks for a password when `sounds.json` has `password_sha256`.
+
+- **Set or change:** `python3 tools/set_password.py "new password"`, then commit and push `sounds.json`.
+- **Remove:** `python3 tools/set_password.py --off`.
+- A browser that has unlocked the page stays unlocked until the password changes.
+- **This keeps casual visitors out. It is not real security.** The repository is public, so the
+  page code and every sound file can be read directly without the password.
 
 ## Dev view: sound banks
 

@@ -9,9 +9,10 @@ headless Chromium at 1200 px:
   2. extended config: sixth concept, third taste with hex accent, a missing file,
      a confirm-only concept
   3. truncated sounds.json: error shown with line and column
+  4. password screen: locked until the right password, then remembered
 Screenshots go to tests/out/. Exit code 0 means all checks passed.
 """
-import functools, http.server, json, shutil, socket, sys, tempfile, threading, wave
+import functools, hashlib, http.server, json, re, shutil, socket, sys, tempfile, threading, wave
 from pathlib import Path
 
 import numpy as np
@@ -58,6 +59,9 @@ def make_site(tmp, name, mutate=None):
     for f in SITE_FILES:
         src = ROOT / f
         (shutil.copytree if src.is_dir() else shutil.copy)(src, site / f)
+    # The real password stays out of the tests: drop it, and test the screen with its own password.
+    cfg_text = (site / "sounds.json").read_text()
+    (site / "sounds.json").write_text(re.sub(r'\n  "password_sha256": "[0-9a-f]*",', "", cfg_text))
     if mutate:
         mutate(site)
     return root
@@ -105,6 +109,15 @@ def extended(site):
                           "concepts": [{"name": "Solo", "idea": "Confirm only.",
                                         "confirm": {"file": "sounds/organic_1_wood_confirm.wav", "gain_db": -3}}]})
     (site / "sounds.json").write_text(json.dumps(cfg, indent=2))
+
+
+TEST_PW = "test-pass"
+
+
+def protected(site):
+    text = (site / "sounds.json").read_text()
+    h = hashlib.sha256(TEST_PW.encode()).hexdigest()
+    (site / "sounds.json").write_text(text.replace("{\n", '{\n  "password_sha256": "%s",\n' % h, 1))
 
 
 def truncated(site):
@@ -180,6 +193,19 @@ def main():
         check(dev.inner_text("#tabs .tab .num >> nth=0") == "o1c", f"organic prefix: {dev.inner_text('#tabs .tab .num >> nth=0')!r}")
         check(not dev_errors, f"no script errors in dev view {dev_errors or ''}")
 
+        print("1c. language")
+        page.click("#lang button[data-lang=ja]"); page.wait_for_timeout(200)
+        page.screenshot(path=str(OUT / "1_ja.png"), full_page=True)
+        ja = [page.inner_text("#title"), page.inner_text("#btn-cancel"), page.inner_text("#tabs .tab .nm >> nth=0"), page.evaluate("document.documentElement.lang")]
+        check(ja == ["確定音とキャンセル音のコンセプト", "キャンセル", "ステップ", "ja"], f"Japanese: {ja}")
+        page.keyboard.press("Escape"); page.wait_for_timeout(300)
+        check("スペクトル重心" in page.inner_text("#last"), f"last played in Japanese: {page.inner_text('#last')!r}")
+        page.reload(); page.wait_for_function("() => document.documentElement.lang === 'ja'", timeout=5000)
+        check(page.inner_text("#btn-confirm") == "確定", "language is kept after a reload")
+        page.click("#lang button[data-lang=en]"); page.wait_for_timeout(200)
+        check(page.inner_text("#btn-confirm") == "Confirm" and page.inner_text("#title").startswith("Confirm and cancel"), "back to English")
+        check(not errors, f"no script errors after language switches {errors or ''}")
+
         print("1b. phone, 390 px with touch")
         phone = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
         phone.goto(url)
@@ -208,6 +234,27 @@ def main():
         page.screenshot(path=str(OUT / "2_extended_hybrid.png"), full_page=True)
         page.keyboard.press("Escape"); page.wait_for_timeout(200)
         check(page.inner_text("#last") == "no cancel sound set", f"confirm-only concept: {page.inner_text('#last')!r}")
+        check(not errors, f"no script errors {errors or ''}")
+        httpd.shutdown()
+
+        print("4. password screen")
+        httpd, url = serve(make_site(tmp, "protected", protected))
+        page = browser.new_page(viewport={"width": 1200, "height": 900})
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(url); page.wait_for_selector("#gate:not([hidden])", timeout=10000)
+        page.screenshot(path=str(OUT / "4_gate.png"))
+        check(page.locator(".bench").is_hidden() and page.evaluate("() => Object.keys(sounds).length") == 0,
+              "locked: content hidden, no sounds loaded")
+        page.keyboard.press("Escape"); page.wait_for_timeout(200)
+        check(page.inner_text("#last") == "none yet", "keys do nothing while locked")
+        page.fill("#pw", "wrong"); page.click("#gate button"); page.wait_for_timeout(300)
+        check(page.inner_text("#pw-err") == "Wrong password. Try again.", f"wrong password: {page.inner_text('#pw-err')!r}")
+        page.fill("#pw", TEST_PW); page.click("#gate button")
+        page.wait_for_function("() => !document.getElementById('loadmsg').textContent.startsWith('Loading')", timeout=20000)
+        check(page.locator(".bench").is_visible() and page.inner_text("#loadmsg") == "", "right password opens the page and loads sounds")
+        page.reload(); page.wait_for_timeout(800)
+        check(page.locator("#gate").is_hidden() and page.locator(".bench").is_visible(), "stays open after a reload")
         check(not errors, f"no script errors {errors or ''}")
         httpd.shutdown()
 
