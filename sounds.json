@@ -1,11 +1,11 @@
 {
   "title": "Confirm and cancel sound concepts",
-  "intro": "Concepts for an electric car interface in two tastes. Choose a concept, then press the buttons on the display to hear its sounds where they belong. All samples are early sketches synthesised in code.",
+  "intro": "Concepts for a car interface in two tastes. Choose a concept, then press the buttons on the display to hear its sounds where they belong. All samples are early sketches synthesised in code.",
   "dialog": {
-    "question": "Set charge limit to 80 %?",
-    "body": "Charging will stop at 80 % to protect the battery on daily trips.",
-    "confirmed": "Charge limit set to 80 %.",
-    "cancelled": "No change. Limit stays at 100 %."
+    "question": "Dim the display to 80 %?",
+    "body": "Lower brightness is easier on the eyes when driving at night.",
+    "confirmed": "Display dimmed to 80 %.",
+    "cancelled": "No change. Brightness stays at 100 %."
   },
   "notes": [
     {

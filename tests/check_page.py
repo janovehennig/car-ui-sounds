@@ -19,7 +19,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "tests" / "out"
 SITE_FILES = ["index.html", "sounds.json", ".nojekyll", "sounds"]
-SUB = "ev-ui-sound-concepts"
+SUB = "car-ui-sounds"
 failures = []
 
 

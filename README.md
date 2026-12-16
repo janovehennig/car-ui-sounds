@@ -1,6 +1,6 @@
 # Confirm and cancel sound concepts
 
-An audition page for user interface sounds in an electric car. Pick a taste and a
+An audition page for user interface sounds in a car. Pick a taste and a
 concept, then press the buttons on the mock car display to hear the sounds in context.
 
 The page has no build step. Everything it shows comes from one file, `sounds.json`.

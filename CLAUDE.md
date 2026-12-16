@@ -1,6 +1,6 @@
-# EV UI sound concepts: notes for coding agents
+# Car UI sounds: notes for coding agents
 
-Static audition page for confirm and cancel UI sounds in an electric car. Hosted on GitHub Pages from the repo root.
+Static audition page for confirm and cancel UI sounds in a car. Hosted on GitHub Pages from the repo root.
 
 ## Rules
 

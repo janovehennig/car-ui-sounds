@@ -1,4 +1,4 @@
-"""EV UI sound sketches: confirm / cancel, two tastes, five concepts each (20 files).
+"""Car UI sound sketches: confirm / cancel, two tastes, five concepts each (20 files).
 48 kHz, 24-bit, mono WAV in ./sounds. Deterministic (fixed seed). Also writes manifest.json."""
 import numpy as np, wave, os, json
 from scipy.signal import butter, sosfilt, fftconvolve, lfilter, resample_poly
