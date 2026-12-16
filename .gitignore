@@ -7,3 +7,6 @@ tools/web16/
 tools/manifest.json
 # test artefacts
 tests/out/
+
+# private material (briefs, notes): never committed, the repo is public
+private/

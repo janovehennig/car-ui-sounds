@@ -4,7 +4,8 @@ Run:  .venv/bin/python tests/check_page.py
 
 Serves a copy of the site from a subfolder (as GitHub Pages does) and opens it in
 headless Chromium at 1200 px:
-  1. default config: every sound loads; page measurements match Python's
+  1. default config: every sound loads; page measurements match Python's;
+     ?dev shows the bank switch and loads banks b and c; phone layout and tap feedback
   2. extended config: sixth concept, third taste with hex accent, a missing file,
      a confirm-only concept
   3. truncated sounds.json: error shown with line and column
@@ -145,6 +146,30 @@ def main():
         check(" ms · centre " in last and last.endswith(" kHz"), f"last played shows measurements: {last!r}")
         check(page.locator("#brief").count() == 0, "no brief panel")
         check(not errors, f"no script errors {errors or ''}")
+
+        check(page.locator("#devbar").is_hidden(), "no bank switch without ?dev")
+        n = page.evaluate("() => Object.keys(sounds).length")
+        check(n == len(files), f"normal view loads only bank a ({n} files)")
+
+        print("1a. dev view (?dev)")
+        dev, dev_errors = open_page(browser, url + "?dev", "1_dev.png")
+        bank_files = set(files)
+        for t in cfg["tastes"]:
+            for c in t["concepts"]:
+                for b in (c.get("banks") or {}).values():
+                    for e in b.values():
+                        bank_files.add(e if isinstance(e, str) else e["file"])
+        msg = dev.inner_text("#loadmsg")
+        check(msg == "", f"all {len(bank_files)} bank files load: {msg!r}")
+        check(dev.locator("#devbar").is_visible() and dev.locator("#banks button").count() == 3, "bank switch with three banks")
+        dev.keyboard.press("b"); dev.wait_for_timeout(100)
+        check(dev.inner_text("#tabs .tab .num >> nth=0") == "1b", "B key selects bank b, tab shows 1b")
+        dev.keyboard.press("Escape"); dev.wait_for_timeout(300)
+        last = dev.inner_text("#last")
+        check(last.startswith("1b cancel · ") and last.endswith(" kHz"), f"last played names the sound: {last!r}")
+        dev.keyboard.press("c"); dev.keyboard.press("2"); dev.keyboard.press("Enter"); dev.wait_for_timeout(300)
+        check(dev.inner_text("#last").startswith("2c confirm · "), f"bank c, concept 2: {dev.inner_text('#last')!r}")
+        check(not dev_errors, f"no script errors in dev view {dev_errors or ''}")
 
         print("1b. phone, 390 px with touch")
         phone = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)

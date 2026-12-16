@@ -1,5 +1,9 @@
-"""Car UI sound sketches: confirm / cancel, two tastes, five concepts each (20 files).
-48 kHz, 24-bit, mono WAV in ./sounds. Deterministic (fixed seed). Also writes manifest.json."""
+"""Car UI sound sketches: confirm / cancel, two tastes, five concepts each, in three banks.
+Bank a: the sketches as briefed (20 files in ./sounds and ./web16).
+Bank b "Tight": shorter decays, drier tails, crisper attacks, slightly brighter.
+Bank c "Warm": softer attacks, lower filters, bright concepts a whole tone lower, wetter tails.
+b and c go to ./sounds/<bank> and ./web16/<bank>. 48 kHz mono, 24-bit (sounds) and 16-bit (web16).
+Deterministic (fixed seed per bank). Also writes manifest.json."""
 import numpy as np, wave, os, json
 from scipy.signal import butter, sosfilt, fftconvolve, lfilter, resample_poly
 
@@ -9,6 +13,14 @@ OUT = os.path.join(HERE, "sounds")
 os.makedirs(OUT, exist_ok=True)
 rng = np.random.default_rng(7)
 
+# Bank knobs. Bank a must stay at the identity values so its files do not change.
+BANKS = {
+    "a": dict(att=1.0, decay=1.0, tail=0.0, lp=1.0, semi=0, hp=0, fit=None),
+    "b": dict(att=0.7, decay=0.7, tail=-3.5, lp=1.12, semi=0, hp=0, fit=(210, 160)),
+    "c": dict(att=1.8, decay=1.0, tail=1.5, lp=0.8, semi=-2, hp=380, fit=(245, 200)),
+}
+K = BANKS["a"]
+
 
 # ---------------- helpers ----------------
 def t(dur):
@@ -16,6 +28,7 @@ def t(dur):
 
 def env(dur, attack=0.003, tau=0.09):
     x = t(dur)
+    attack, tau = attack * K["att"], tau * K["decay"]
     return np.minimum(x / attack, 1.0) * np.exp(-np.maximum(x - attack, 0) / tau)
 
 def place(buf, sig, at):
@@ -27,7 +40,7 @@ def bp(sig, lo, hi, order=2):
     return sosfilt(butter(order, [lo, hi], btype="band", fs=SR, output="sos"), sig)
 
 def lp(sig, fc, order=2):
-    return sosfilt(butter(order, fc, btype="low", fs=SR, output="sos"), sig)
+    return sosfilt(butter(order, min(fc * K["lp"], 0.45 * SR), btype="low", fs=SR, output="sos"), sig)
 
 def hp(sig, fc, order=2):
     return sosfilt(butter(order, fc, btype="high", fs=SR, output="sos"), sig)
@@ -42,7 +55,7 @@ def room(sig, tau=0.05, length=0.22, mix_db=-20, lo=400, hi=6000):
     ir = rng.standard_normal(n) * np.exp(-np.arange(n) / (tau * SR))
     ir = bp(ir, lo, hi)
     ir /= np.sqrt(np.sum(ir ** 2))
-    return sig + fftconvolve(sig, ir)[:len(sig)] * 10 ** (mix_db / 20)
+    return sig + fftconvolve(sig, ir)[:len(sig)] * 10 ** ((mix_db + K["tail"]) / 20)
 
 def finish(sig, loud_db):
     """High-pass, fade ends, then level-match: loudest 50 ms window RMS = loud_db (peak capped at -1 dBFS)."""
@@ -143,6 +156,7 @@ def pad(freqs, dur, bright, attack, tau, nharm=7):
             ph = 2 * np.pi * f * 2 ** (det / 1200) * x
             for n in range(1, nharm + 1):
                 out += np.sin(n * ph) * bright ** (n - 1) / n
+    attack, tau = attack * K["att"], tau * K["decay"]
     return out * np.minimum(x / attack, 1.0) * np.exp(-np.maximum(x - attack, 0) / tau)
 
 def f4_confirm():
@@ -185,8 +199,8 @@ def struck(f, dur, ratios, amps, taus, click=0.5, click_band=(1500, 6000)):
     x = t(dur)
     out = np.zeros(len(x))
     for r, a, tau in zip(ratios, amps, taus):
-        out += a * np.sin(2 * np.pi * f * r * x) * np.exp(-x / tau)
-    out *= np.minimum(x / 0.0015, 1.0)
+        out += a * np.sin(2 * np.pi * f * r * x) * np.exp(-x / (tau * K["decay"]))
+    out *= np.minimum(x / (0.0015 * K["att"]), 1.0)
     n = int(0.006 * SR)
     out[:n] += click * bp(rng.standard_normal(n), *click_band) * np.hanning(2 * n)[n:]
     return out
@@ -195,7 +209,7 @@ def bubble(f0, rise, tau, dur, level=1.0):
     """Water-drop bubble: decaying sine whose pitch rises as the bubble closes."""
     x = t(dur)
     f = f0 * (1 + rise * x / dur)
-    return level * np.sin(phase(f)) * np.minimum(x / 0.002, 1.0) * np.exp(-x / tau)
+    return level * np.sin(phase(f)) * np.minimum(x / (0.002 * K["att"]), 1.0) * np.exp(-x / (tau * K["decay"]))
 
 # O1 Wood: struck bar and block
 def o1_confirm():
@@ -263,8 +277,8 @@ def pluck(f, dur, g, excite_fc):
 
 def o4_confirm():
     buf = np.zeros(int(SR * 0.42))
-    place(buf, 0.85 * pluck(440.00, 0.30, 0.985, 2800) * np.exp(-t(0.30) / 0.10), 0.0)     # A4
-    place(buf, 1.00 * pluck(659.26, 0.32, 0.988, 3200) * np.exp(-t(0.32) / 0.11), 0.100)   # E5
+    place(buf, 0.85 * pluck(440.00, 0.30, 0.985, 2800) * np.exp(-t(0.30) / (0.10 * K["decay"])), 0.0)     # A4
+    place(buf, 1.00 * pluck(659.26, 0.32, 0.988, 3200) * np.exp(-t(0.32) / (0.11 * K["decay"])), 0.100)   # E5
     return room(lp(buf, 4500), tau=0.05, length=0.18, mix_db=-20, lo=250, hi=5000)
 
 def o4_cancel():
@@ -280,7 +294,7 @@ def blown(f, dur, attack, release, air=0.35):
     tone = np.sin(ph) + 0.22 * np.sin(2 * ph) + 0.10 * np.sin(3 * ph)
     fm = float(np.mean(f))
     noise = bp(rng.standard_normal(len(x)), fm * 0.8, fm * 2.6)
-    a = np.minimum(x / attack, 1.0) * np.minimum((dur - x) / release, 1.0)
+    a = np.minimum(x / (attack * K["att"]), 1.0) * np.minimum((dur - x) / release, 1.0)
     chiff = np.exp(-x / 0.012)                                               # air burst at the start
     return (tone + air * noise / np.abs(noise).max() * (1 + 2.5 * chiff)) * a
 
@@ -333,16 +347,67 @@ def stats(x):
                 band=round(float(S[(f >= 500) & (f <= 4000)].sum() / S.sum() * 100)))
 
 
+def ms20(x):
+    e = np.abs(x)
+    return np.where(e > 0.1 * e.max())[0][-1] / SR * 1000
+
+
+def fit(sig, target_ms):
+    """Extra fade so the sound is 20 dB below its peak by target_ms. Bisection on the fade constant."""
+    if ms20(sig) <= target_ms:
+        return sig
+    x = np.arange(len(sig)) / SR
+    hold = 0.5 * target_ms / 1000
+    lo, hi = 0.001, 1.0
+    for _ in range(40):
+        tau = (lo + hi) / 2
+        if ms20(sig * np.exp(-np.maximum(x - hold, 0) / tau)) <= target_ms:
+            lo = tau
+        else:
+            hi = tau
+    return sig * np.exp(-np.maximum(x - hold, 0) / lo)
+
+
+def post(sig, role, centroid_a):
+    """Bank-level changes after synthesis: transposition (bright concepts only), low cut."""
+    if K["semi"] and centroid_a > 1200:
+        r = 2 ** (-K["semi"] / 12)                       # more samples at the same rate = lower and longer
+        sig = resample_poly(sig, int(round(400 * r)), 400)
+    if K["hp"]:
+        sig = hp(sig, K["hp"])
+    return sig
+
+
 if __name__ == "__main__":
+    import sys
+    banks = sys.argv[1:] or list(BANKS)
     web = os.path.join(HERE, "web16"); os.makedirs(web, exist_ok=True)
     manifest = []
-    for taste, num, slug, fc, fx in CONCEPTS:
-        for role, fn, db in (("confirm", fc, CONFIRM_DB), ("cancel", fx, CANCEL_DB)):
-            sig = finish(fn(), db)
-            name = f"{taste}_{num}_{slug}_{role}.wav"
-            save(os.path.join(OUT, name), sig, 24)
-            save(os.path.join(web, name), sig, 16)
-            s = stats(sig); s.update(file=name, taste=taste, num=num, slug=slug, role=role)
-            manifest.append(s)
-            print(f"{name:36s} {s['ms']:4d} ms  -20dB@{s['ms20']:4d} ms  peak {s['peak']:6.1f}  centroid {s['centroid']:5d} Hz  500-4k {s['band']:3d}%")
+    centroid_a = {}
+    for bank in banks:
+        K = BANKS[bank]
+        rng = np.random.default_rng(7)
+        sub = "" if bank == "a" else bank
+        for d in (os.path.join(OUT, sub), os.path.join(web, sub)):
+            os.makedirs(d, exist_ok=True)
+        for taste, num, slug, fc, fx in CONCEPTS:
+            for role, fn, db in (("confirm", fc, CONFIRM_DB), ("cancel", fx, CANCEL_DB)):
+                name = f"{taste}_{num}_{slug}_{role}.wav"
+                if bank == "a":
+                    sig = finish(fn(), db)
+                    centroid_a[name] = stats(sig)["centroid"]
+                else:
+                    raw = finish(post(fn(), role, centroid_a.get(name, 0)), db)
+                    target = K["fit"][0 if role == "confirm" else 1]
+                    aim = target                                 # finish() can lengthen a little: aim lower until it fits
+                    for _ in range(12):
+                        sig = finish(fit(raw, aim), db)
+                        if ms20(sig) <= target:
+                            break
+                        aim -= 8
+                save(os.path.join(OUT, sub, name), sig, 24)
+                save(os.path.join(web, sub, name), sig, 16)
+                s = stats(sig); s.update(file=os.path.join(sub, name), bank=bank, taste=taste, num=num, slug=slug, role=role)
+                manifest.append(s)
+                print(f"{bank} {name:36s} -20dB@{s['ms20']:4d} ms  centroid {s['centroid']:5d} Hz  500-4k {s['band']:3d}%")
     json.dump(manifest, open(os.path.join(HERE, "manifest.json"), "w"), indent=1)

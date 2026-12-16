@@ -54,6 +54,8 @@ You never need to touch `index.html`.
 | `name`, `idea` | concept | name: yes | Tab label, and a one-line brief. `idea` is not shown on the page at the moment. |
 | `confirm`, `cancel` | concept | no | A sound: either a path string, or `{ "file", "note", "gain_db" }`. `note` is not shown on the page at the moment. Leave one out if it does not exist yet; pressing that button shows "no cancel sound set" (or confirm) under the display. |
 | `gain_db` | sound | no | Playback trim in dB, for example `-3`. Use it to level-match a file without re-exporting. |
+| `banks` | concept | no | Dev view only. Other versions of the concept by bank letter: `{ "b": { "confirm": "...", "cancel": "..." }, "c": { ... } }`. Each sound takes the same forms as `confirm` and `cancel`. The concept's own `confirm` and `cancel` are bank `a`. |
+| `bank_names` | top level | no | Dev view only. Names on the bank switch, for example `{ "a": "As briefed", "b": "Tight" }`. |
 
 ### Things to know
 
@@ -106,7 +108,18 @@ not to index it, but that is a request, not access control.
 | `index.html` | The page. Loads fonts from Google Fonts and nothing else from outside. |
 | `sounds.json` | All content: texts, tastes, concepts and which file plays where. |
 | `sounds/` | The audio files. The original 20 are 48 kHz, 16-bit, mono WAV. |
-| `tools/make_sounds.py` | Optional. The Python script that synthesised the original 20 samples. |
+| `tools/make_sounds.py` | Optional. The Python script that synthesised the original samples, banks a, b and c. |
+
+## Dev view: sound banks
+
+Add `?dev` to the address (for example `http://localhost:8000/?dev`) to compare banks.
+
+- A bank switch appears under the concept tabs. The keys <kbd>A</kbd>, <kbd>B</kbd>, <kbd>C</kbd> switch banks too.
+- Tabs and "Last played" show sound IDs: concept number plus bank letter, for example `1a` or `3b`.
+  IDs count within a taste, so `1a` is Step under Futuristic and Wood under Organic.
+- Banks come from each concept's `banks` field. Without `?dev`, the page shows and loads only bank `a`.
+- The 40 extra sounds: bank `b` "Tight" (shorter, drier, crisper) and bank `c` "Warm"
+  (softer attacks, lower filters, bright concepts a whole tone lower). Files are in `sounds/b/` and `sounds/c/`.
 
 ## Using the page
 

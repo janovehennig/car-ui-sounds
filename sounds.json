@@ -1,5 +1,6 @@
 {
   "title": "Confirm and cancel sound concepts",
+  "bank_names": { "a": "As briefed", "b": "Tight", "c": "Warm" },
   "dialog": {
     "question": "Faster route found. Save 6 min?",
     "body": "Slow traffic ahead on your current route. The new one is 4 km longer."
@@ -32,7 +33,7 @@
   ],
   "tastes": [
     {
-      "label": "Futuristic",
+      "label": "Futuristic / Synthetic",
       "icon": "spark",
       "accent": "cool",
       "shape": "sharp",
@@ -47,6 +48,10 @@
           "cancel": {
             "file": "sounds/futuristic_1_step_cancel.wav",
             "note": "A5 to E5, darker, the second note droops"
+          },
+          "banks": {
+            "b": { "confirm": "sounds/b/futuristic_1_step_confirm.wav", "cancel": "sounds/b/futuristic_1_step_cancel.wav" },
+            "c": { "confirm": "sounds/c/futuristic_1_step_confirm.wav", "cancel": "sounds/c/futuristic_1_step_cancel.wav" }
           }
         },
         {
@@ -59,6 +64,10 @@
           "cancel": {
             "file": "sounds/futuristic_2_glass_cancel.wav",
             "note": "A D6 that sags a fourth as it fades"
+          },
+          "banks": {
+            "b": { "confirm": "sounds/b/futuristic_2_glass_confirm.wav", "cancel": "sounds/b/futuristic_2_glass_cancel.wav" },
+            "c": { "confirm": "sounds/c/futuristic_2_glass_confirm.wav", "cancel": "sounds/c/futuristic_2_glass_cancel.wav" }
           }
         },
         {
@@ -71,6 +80,10 @@
           "cancel": {
             "file": "sounds/futuristic_3_sweep_cancel.wav",
             "note": "The filter closes downward and drains away"
+          },
+          "banks": {
+            "b": { "confirm": "sounds/b/futuristic_3_sweep_confirm.wav", "cancel": "sounds/b/futuristic_3_sweep_cancel.wav" },
+            "c": { "confirm": "sounds/c/futuristic_3_sweep_confirm.wav", "cancel": "sounds/c/futuristic_3_sweep_cancel.wav" }
           }
         },
         {
@@ -83,6 +96,10 @@
           "cancel": {
             "file": "sounds/futuristic_4_bloom_cancel.wav",
             "note": "The same fifth dims as the upper note lets go"
+          },
+          "banks": {
+            "b": { "confirm": "sounds/b/futuristic_4_bloom_confirm.wav", "cancel": "sounds/b/futuristic_4_bloom_cancel.wav" },
+            "c": { "confirm": "sounds/c/futuristic_4_bloom_confirm.wav", "cancel": "sounds/c/futuristic_4_bloom_cancel.wav" }
           }
         },
         {
@@ -95,12 +112,16 @@
           "cancel": {
             "file": "sounds/futuristic_5_tick_cancel.wav",
             "note": "One lower, duller tick"
+          },
+          "banks": {
+            "b": { "confirm": "sounds/b/futuristic_5_tick_confirm.wav", "cancel": "sounds/b/futuristic_5_tick_cancel.wav" },
+            "c": { "confirm": "sounds/c/futuristic_5_tick_confirm.wav", "cancel": "sounds/c/futuristic_5_tick_cancel.wav" }
           }
         }
       ]
     },
     {
-      "label": "Organic",
+      "label": "Organic / Nature-Inspired",
       "icon": "leaf",
       "accent": "warm",
       "shape": "round",
@@ -115,6 +136,10 @@
           "cancel": {
             "file": "sounds/organic_1_wood_cancel.wav",
             "note": "Hollow block, D5 to A4, second hit softer"
+          },
+          "banks": {
+            "b": { "confirm": "sounds/b/organic_1_wood_confirm.wav", "cancel": "sounds/b/organic_1_wood_cancel.wav" },
+            "c": { "confirm": "sounds/c/organic_1_wood_confirm.wav", "cancel": "sounds/c/organic_1_wood_cancel.wav" }
           }
         },
         {
@@ -127,6 +152,10 @@
           "cancel": {
             "file": "sounds/organic_2_water_cancel.wav",
             "note": "A single plop that sinks"
+          },
+          "banks": {
+            "b": { "confirm": "sounds/b/organic_2_water_confirm.wav", "cancel": "sounds/b/organic_2_water_cancel.wav" },
+            "c": { "confirm": "sounds/c/organic_2_water_confirm.wav", "cancel": "sounds/c/organic_2_water_cancel.wav" }
           }
         },
         {
@@ -139,6 +168,10 @@
           "cancel": {
             "file": "sounds/organic_3_bird_cancel.wav",
             "note": "One falling whistle"
+          },
+          "banks": {
+            "b": { "confirm": "sounds/b/organic_3_bird_confirm.wav", "cancel": "sounds/b/organic_3_bird_cancel.wav" },
+            "c": { "confirm": "sounds/c/organic_3_bird_confirm.wav", "cancel": "sounds/c/organic_3_bird_cancel.wav" }
           }
         },
         {
@@ -151,6 +184,10 @@
           "cancel": {
             "file": "sounds/organic_4_pluck_cancel.wav",
             "note": "Muted string, D5 to A4"
+          },
+          "banks": {
+            "b": { "confirm": "sounds/b/organic_4_pluck_confirm.wav", "cancel": "sounds/b/organic_4_pluck_cancel.wav" },
+            "c": { "confirm": "sounds/c/organic_4_pluck_confirm.wav", "cancel": "sounds/c/organic_4_pluck_cancel.wav" }
           }
         },
         {
@@ -163,6 +200,10 @@
           "cancel": {
             "file": "sounds/organic_5_breath_cancel.wav",
             "note": "A sigh falling a minor third"
+          },
+          "banks": {
+            "b": { "confirm": "sounds/b/organic_5_breath_confirm.wav", "cancel": "sounds/b/organic_5_breath_cancel.wav" },
+            "c": { "confirm": "sounds/c/organic_5_breath_confirm.wav", "cancel": "sounds/c/organic_5_breath_cancel.wav" }
           }
         }
       ]

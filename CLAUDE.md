@@ -16,4 +16,5 @@ Static audition page for confirm and cancel UI sounds in a car. Hosted on GitHub
 - Setup: `python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt && .venv/bin/python -m playwright install chromium`
 - Preview: `python3 tools/serve.py` → http://localhost:8000/ (avoid plain `http.server`: its backlog of 5 drops parallel sound fetches)
 - Checks before every push: `.venv/bin/python tests/check_page.py` (default, extended and truncated configs; screenshots in `tests/out/`)
-- Regenerate samples: `cd tools && ../.venv/bin/python make_sounds.py`, then copy chosen files from `tools/web16/` into `sounds/` by hand
+- Regenerate samples: `cd tools && ../.venv/bin/python make_sounds.py` (all banks; bank a must stay byte-identical to `sounds/*.wav`), then copy chosen files from `tools/web16/` (bank a) and `tools/web16/b/`, `tools/web16/c/` into `sounds/`, `sounds/b/`, `sounds/c/` by hand
+- The brief lives in `private/` (git-ignored, never commit it)
