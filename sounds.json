@@ -55,7 +55,7 @@
   ],
   "tastes": [
     {
-      "label": { "en": "Futuristic / Synthetic", "ja": "フューチャリスティック / シンセティック" },
+      "label": { "en": "Futuristic / Synthetic", "ja": "フューチャリスティック" },
       "icon": "spark",
       "accent": "cool",
       "shape": "sharp",
@@ -148,7 +148,7 @@
       ]
     },
     {
-      "label": { "en": "Organic / Nature-Inspired", "ja": "オーガニック / ネイチャー・インスパイアード" },
+      "label": { "en": "Organic / Nature-Inspired", "ja": "オーガニック" },
       "icon": "leaf",
       "accent": "warm",
       "shape": "round",
