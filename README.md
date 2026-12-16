@@ -44,17 +44,18 @@ You never need to touch `index.html`.
 | Field | Where | Required | Meaning |
 | --- | --- | --- | --- |
 | `password_sha256` | top level | no | Turns on the password screen. Set it with `tools/set_password.py`, never by hand. |
-| `title`, `intro` | top level | no | Page heading and the paragraph under it. |
+| `title`, `intro` | top level | no | Page heading and the line under it. Use `intro` to say what to do on the page. |
 | `subtitle` | top level | no | Small line under the heading, for example the version and status. |
 | `dialog.question`, `dialog.body` | top level | no | Text on the mock car display. `\n` starts a new line, for example after the first sentence. |
 | `dialog.gauge` | top level | no | A bar on the display, in percent: `{ "idle": 80, "confirmed": 80, "cancelled": 100 }`. Use it for level settings such as brightness. Left out, no bar is shown. |
+| `notes_title` | top level | no | Heading above the `notes` blocks, for example "Design rules for all concepts". Left out, no heading. |
 | `notes` | top level | no | List of blocks at the foot of the page: `{ "title", "text" }` for a paragraph, `{ "title", "points": [ ... ] }` for bullet points, or both. |
-| `label` | taste | yes | Name on the taste switch. With one taste the switch is hidden. |
+| `label` | taste | yes | Name in the "Sound family" list. With one taste the list is hidden and the other steps renumber. |
 | `icon` | taste | no | Small icon before the label on the taste switch: `"spark"` or `"leaf"`. Left out or unknown, no icon is shown. |
 | `id_prefix` | taste | no | Dev view only. Prefix for sound IDs, for example `"f"`. Default: the first letter of `label`. |
 | `accent` | taste | no | `"cool"`, `"warm"` or a hex colour such as `"#7a4fd0"`. |
 | `shape` | taste | no | `"sharp"` or `"round"` corners on the display dialog. |
-| `name`, `idea` | concept | name: yes | Tab label, and a one-line brief. `idea` is not shown on the page at the moment. |
+| `name`, `idea` | concept | name: yes | Name in the concept list, and a one-line brief shown under it in "About this concept". Left out, the box is hidden. |
 | `confirm`, `cancel` | concept | no | A sound: either a path string, or `{ "file", "note", "gain_db" }`. `note` is not shown on the page at the moment. Leave one out if it does not exist yet; pressing that button shows "no cancel sound set" (or confirm) under the display. |
 | `gain_db` | sound | no | Playback trim in dB, for example `-3`. Use it to level-match a file without re-exporting. |
 | `banks` | concept | no | Dev view only. Other versions of the concept by bank letter: `{ "b": { "confirm": "...", "cancel": "..." }, "c": { ... } }`. Each sound takes the same forms as `confirm` and `cancel`. The concept's own `confirm` and `cancel` are bank `a`. |

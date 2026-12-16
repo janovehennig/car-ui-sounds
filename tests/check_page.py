@@ -158,6 +158,15 @@ def main():
         last = page.inner_text("#last")
         check(" ms · centre " in last and last.endswith(" kHz"), f"last played shows measurements: {last!r}")
         check(page.locator("#brief").count() == 0, "no brief panel")
+        idea = [page.inner_text("#idea-name"), page.inner_text("#idea-text")]
+        check(idea[0] == "Step" and idea[1].startswith("Two FM notes"), f"idea of the selected concept: {idea}")
+        page.keyboard.press("2"); page.wait_for_timeout(100)
+        check(page.inner_text("#idea-name") == "Glass", "idea follows the concept")
+        page.keyboard.press("1")
+        check(page.inner_text("#notes-title") == "Design rules for all concepts", "notes heading")
+        wide = page.evaluate("""() => [...document.querySelectorAll('.pane button, .pane h2')].filter(e =>
+            e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > e.closest('.pane').getBoundingClientRect().right).map(e => e.textContent)""")
+        check(not wide, f"nothing sticks out of its pane: {wide}")
         check(not errors, f"no script errors {errors or ''}")
 
         check(page.locator("#devbar").is_hidden(), "no bank switch without ?dev")
@@ -200,6 +209,7 @@ def main():
         page.screenshot(path=str(OUT / "1_ja.png"), full_page=True)
         ja = [page.inner_text("#title"), page.inner_text("#btn-cancel"), page.inner_text("#tabs .tab .nm >> nth=0"), page.evaluate("document.documentElement.lang")]
         check(ja == ["確定音とキャンセル音のコンセプト", "キャンセル", "ステップ", "ja"], f"Japanese: {ja}")
+        check(page.inner_text("#idea-text").startswith("2つの FM 音"), f"idea in Japanese: {page.inner_text('#idea-text')!r}")
         page.keyboard.press("Escape"); page.wait_for_timeout(300)
         check("スペクトル重心" in page.inner_text("#last"), f"last played in Japanese: {page.inner_text('#last')!r}")
         page.reload(); page.wait_for_function("() => document.documentElement.lang === 'ja'", timeout=5000)
@@ -216,6 +226,7 @@ def main():
         fits = phone.evaluate("""() => { const s = document.querySelector('.screen').getBoundingClientRect(),
             d = document.getElementById('dialog').getBoundingClientRect(); return d.bottom <= s.bottom && d.right <= s.right; }""")
         check(fits, "dialog fits inside the screen")
+        phone.locator("#btn-confirm").scroll_into_view_if_needed()
         box = phone.locator("#btn-confirm").bounding_box()
         phone.touchscreen.tap(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
         cls = phone.get_attribute("#btn-confirm", "class") or ""

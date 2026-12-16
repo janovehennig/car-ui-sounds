@@ -2,10 +2,12 @@
   "password_sha256": "6ae6a58520a695ba1083f8108a86f4b4d1efce8c005f847178b8e3535f20d116",
   "title": { "en": "Confirm and cancel sound concepts", "ja": "確定音とキャンセル音のコンセプト" },
   "subtitle": { "en": "v 1.2 · Initial draft, subject to further iteration", "ja": "v 1.2 · 初稿、今後さらに改善予定" },
+  "intro": { "en": "Pick a sound family and a concept. Then press Cancel or Confirm on the sample screen to hear it.", "ja": "テイストとコンセプトを選び、サンプル画面の「キャンセル」または「確定」を押して音を聴いてください。" },
   "dialog": {
     "question": { "en": "Faster route found. Save 6 min?", "ja": "より速いルートが見つかりました。\n6分短縮しますか？" },
     "body": { "en": "Slow traffic ahead on your current route. The new one is 4 km longer.", "ja": "現在のルートの先で渋滞しています。新しいルートは 4 km 長くなります。" }
   },
+  "notes_title": { "en": "Design rules for all concepts", "ja": "すべてのコンセプトに共通する設計ルール" },
   "notes": [
     {
       "title": { "en": "Syntax", "ja": "構文" },
@@ -62,7 +64,7 @@
       "concepts": [
         {
           "name": { "en": "Step", "ja": "ステップ" },
-          "idea": "Two FM notes. The interval tells the story: up a fifth for yes, down a fourth for no.",
+          "idea": { "en": "Two FM notes. The interval tells the story: up a fifth for yes, down a fourth for no.", "ja": "2つの FM 音。音程が意味を伝える。確定は5度上がり、キャンセルは4度下がる。" },
           "confirm": {
             "file": "submission/futuristic_1_step_confirm.wav",
             "note": "Selected bank A, post-processed"
@@ -79,7 +81,7 @@
         },
         {
           "name": { "en": "Glass", "ja": "グラス" },
-          "idea": "One note only. The pitch bend inside it carries the meaning, which suits frequent use.",
+          "idea": { "en": "One note only. The pitch bend inside it carries the meaning, which suits frequent use.", "ja": "1音だけ。音の中のピッチベンドが意味を伝えるため、頻繁な操作に向く。" },
           "confirm": {
             "file": "submission/futuristic_2_glass_confirm.wav",
             "note": "Selected bank C, post-processed"
@@ -96,7 +98,7 @@
         },
         {
           "name": { "en": "Vowel", "ja": "母音" },
-          "idea": "The timbre opens or closes like a mouth.",
+          "idea": { "en": "The timbre opens or closes like a mouth.", "ja": "口のように音色が開く、または閉じる。" },
           "confirm": {
             "file": "submission/futuristic_3_vowel_confirm.wav",
             "note": "Selected bank C, post-processed"
@@ -113,7 +115,7 @@
         },
         {
           "name": { "en": "Bloom", "ja": "ブルーム" },
-          "idea": "Harmony in place of melody, with a soft attack. Calm and premium.",
+          "idea": { "en": "Harmony in place of melody, with a soft attack. Calm and premium.", "ja": "メロディーではなくハーモニーで、立ち上がりは柔らかい。落ち着いた上質な印象。" },
           "confirm": {
             "file": "submission/futuristic_4_bloom_confirm.wav",
             "note": "Selected bank C, post-processed"
@@ -130,7 +132,7 @@
         },
         {
           "name": { "en": "Tick", "ja": "ティック" },
-          "idea": "Minimal and close to a haptic click, under 100 ms. For controls pressed many times per drive.",
+          "idea": { "en": "Minimal and close to a haptic click, under 100 ms. For controls pressed many times per drive.", "ja": "最小限で、ハプティックのクリックに近い 100 ms 未満の音。1回の運転で何度も押す操作向け。" },
           "confirm": {
             "file": "submission/futuristic_5_tick_confirm.wav",
             "note": "Selected bank A, post-processed"
@@ -155,7 +157,7 @@
       "concepts": [
         {
           "name": { "en": "Wood", "ja": "ウッド" },
-          "idea": "Struck wood: familiar, warm and short by nature.",
+          "idea": { "en": "Struck wood: familiar, warm and short by nature.", "ja": "木を叩いた音。なじみがあり、温かく、もともと短い。" },
           "confirm": {
             "file": "submission/organic_1_wood_confirm.wav",
             "note": "Selected bank A, post-processed"
@@ -172,7 +174,7 @@
         },
         {
           "name": { "en": "Water", "ja": "ウォーター" },
-          "idea": "A water drop rises in pitch by physics, so it already sounds like yes.",
+          "idea": { "en": "A water drop rises in pitch by physics, so it already sounds like yes.", "ja": "水滴は物理的にピッチが上がるため、それだけで「はい」に聞こえる。" },
           "confirm": {
             "file": "submission/organic_2_water_confirm.wav",
             "note": "Selected bank A, post-processed"
@@ -189,7 +191,7 @@
         },
         {
           "name": { "en": "Bird", "ja": "バード" },
-          "idea": "A short call in the range where hearing is most sensitive and easy to locate.",
+          "idea": { "en": "A short call in the range where hearing is most sensitive and easy to locate.", "ja": "聴覚が最も敏感で、音の位置もつかみやすい帯域の短い鳴き声。" },
           "confirm": {
             "file": "submission/organic_3_bird_confirm.wav",
             "note": "Selected bank C, post-processed"
@@ -206,7 +208,7 @@
         },
         {
           "name": { "en": "Pluck", "ja": "プラック" },
-          "idea": "One plucked string, two touches: open and ringing for yes, hand-muted for no.",
+          "idea": { "en": "One plucked string, two touches: open and ringing for yes, hand-muted for no.", "ja": "1本の弦を2通りに弾く。確定は開放弦で響かせ、キャンセルは手でミュートする。" },
           "confirm": {
             "file": "submission/organic_4_pluck_confirm.wav",
             "note": "Selected bank C, post-processed"
@@ -223,7 +225,7 @@
         },
         {
           "name": { "en": "Breath", "ja": "ブレス" },
-          "idea": "A blown pipe with audible air and a soft onset. The gentlest option.",
+          "idea": { "en": "A blown pipe with audible air and a soft onset. The gentlest option.", "ja": "息の音が聞こえる、立ち上がりの柔らかい管の音。最も穏やかな選択肢。" },
           "confirm": {
             "file": "submission/organic_5_breath_confirm.wav",
             "note": "Selected bank C, post-processed"

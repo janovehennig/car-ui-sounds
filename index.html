@@ -18,26 +18,27 @@
 @font-face{font-family:'Figtree';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/figtree-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
 @font-face{font-family:'Figtree';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/figtree-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
 @font-face{font-family:'Figtree';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/figtree-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-/* A review bench, top to bottom: one dark car display with a live dialog, then the taste switch and concept tabs.
+/* A review bench in three numbered panes: 1 taste (sound family), 2 concept with its idea, 3 the dark car display with a live dialog.
    Everything shown comes from sounds.json: edit that file to add, remove or replace tastes, concepts and sounds. */
 :root{
   --paper:#f1f2f0; --panel:#ffffff; --ink:#1c2226; --muted:#5d686f; --line:#d5d9d8;
   --cool:#0d7f94; --warm:#a85a1c; --accent:var(--cool); --on-accent:#ffffff;
+  --well:#e4e7e5; --raised:#ffffff;
   --screen:#1a242b; --screen-2:#26323b; --screen-ink:#e8eef1; --screen-muted:#8fa0aa;
   --display:"Barlow Semi Condensed","Arial Narrow","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
   --body:"Figtree",system-ui,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
-  --paper:#12171a; --panel:#1a2125; --ink:#e6ecee; --muted:#96a3aa; --line:#2c373d; --cool:#4fc3d6; --warm:#e39a57; --on-accent:#08161b;}}
+  --paper:#12171a; --panel:#1a2125; --ink:#e6ecee; --muted:#96a3aa; --line:#2c373d; --cool:#4fc3d6; --warm:#e39a57; --on-accent:#08161b; --well:#11171a; --raised:#2a353b;}}
 :root[data-theme="dark"]{color-scheme:dark;
-  --paper:#12171a; --panel:#1a2125; --ink:#e6ecee; --muted:#96a3aa; --line:#2c373d; --cool:#4fc3d6; --warm:#e39a57; --on-accent:#08161b;}
+  --paper:#12171a; --panel:#1a2125; --ink:#e6ecee; --muted:#96a3aa; --line:#2c373d; --cool:#4fc3d6; --warm:#e39a57; --on-accent:#08161b; --well:#11171a; --raised:#2a353b;}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 var(--body)}
 :lang(ja) h2,:lang(ja) h3{word-break:auto-phrase;overflow-wrap:anywhere}   /* phrase breaks, but never wider than the box */
 h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 48px;display:flex;flex-direction:column;gap:24px}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 20px 48px;display:flex;flex-direction:column;gap:24px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
@@ -49,14 +50,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 .head p{margin:0;color:var(--muted);max-width:68ch}
 .head p:empty{display:none}
 .head .subtitle{font-size:14px;letter-spacing:.02em;margin-top:-2px}
-.keys{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:16px;color:var(--muted)}
+.head #intro{color:var(--ink);font-size:17px;margin-top:6px;max-width:none;text-wrap:pretty}
+.keys{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 16px;font-size:13px;color:var(--muted)}
 .keys .label{color:var(--ink);font-weight:600}
-kbd{font:500 15px var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 8px;background:var(--panel);color:var(--ink)}
+kbd{font:500 12px var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--panel);color:var(--ink)}
 
-.bench{display:flex;flex-direction:column;gap:20px}
-.stage{display:flex;flex-direction:column;gap:12px}
+.bench{display:grid;grid-template-columns:270px 260px minmax(0,1fr);gap:16px;align-items:stretch;counter-reset:step}
+.bench:has(> .pane-1[hidden]){grid-template-columns:280px minmax(0,1fr)}
+@media (max-width:1100px){.bench,.bench:has(> .pane-1[hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pane-3{grid-column:1 / -1}}
+@media (max-width:700px){.bench,.bench:has(> .pane-1[hidden]){grid-template-columns:minmax(0,1fr)}}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.pane[hidden]{display:none}
+.step-h{display:flex;align-items:flex-start;gap:10px;font:600 15px/24px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.step-h::before{counter-increment:step;content:counter(step);flex:none;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;
+  background:var(--ink);color:var(--paper);font-size:14px;letter-spacing:0}
+.step-h .arr{letter-spacing:0;font-size:18px;margin-left:4px}
+.stage{gap:12px}
 .screen{background:linear-gradient(160deg,var(--screen-2),var(--screen) 60%);color:var(--screen-ink);border-radius:22px;border:8px solid #05080a;
-  box-shadow:0 18px 40px -22px rgba(0,0,0,.55);aspect-ratio:21/9;min-height:340px;display:flex;flex-direction:column;overflow:hidden;font-family:var(--display);position:relative}
+  box-shadow:0 18px 40px -22px rgba(0,0,0,.55);aspect-ratio:21/9;min-height:300px;display:flex;flex-direction:column;overflow:hidden;font-family:var(--display);position:relative}
 /* Monitor overlay: scanlines, vignette and a glass reflection over the mock screen only. Clicks pass through. */
 .screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:14px;
   background:
@@ -69,6 +80,9 @@ kbd{font:500 15px var(--body);border:1px solid var(--line);border-bottom-width:2
 .status{display:flex;justify-content:space-between;gap:12px;padding:12px 18px;font-size:15px;color:var(--screen-muted);font-variant-numeric:tabular-nums}
 .status b{color:var(--screen-ink);font-weight:500}
 @media (max-width:700px){.screen{aspect-ratio:auto;min-height:0}}
+/* Next to panes 1 and 2 the screen is narrower: taller shape, slightly smaller dialog */
+@media (min-width:1101px){.screen{aspect-ratio:4/3;border-width:6px}.dialog h2{font-size:24px}.btns button{height:54px;font-size:19px}.under{font-size:13px}.vol input{width:100px}
+  .bench:has(> .pane-1[hidden]) .screen{aspect-ratio:16/10}}
 .mid{flex:1;display:grid;align-items:center;padding:8px 18px 22px}
 .dialog{width:100%;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.14);padding:22px;display:flex;flex-direction:column;gap:14px;
   border-radius:6px;transition:border-radius .25s ease}
@@ -101,31 +115,39 @@ body[data-shape="round"] .btns button{border-radius:29px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .err{color:#ff8a80}}
 :root[data-theme="dark"] .err{color:#ff8a80}
 
-.pick{display:flex;flex-direction:column;gap:14px}
-/* Labels never break inside a word: if both tastes do not fit on one row, they stack. */
-.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
-.seg button{flex:1 1 auto;white-space:nowrap;border:0;background:transparent;padding:0 14px;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 17px var(--display);color:var(--muted)}
+/* Option lists: a grey well, the selected item raised in white. Deliberately unlike the car display's buttons. */
+.seg{display:flex;flex-direction:column;gap:4px;padding:4px;border-radius:12px;background:var(--well)}
+.seg button{white-space:nowrap;border:0;border-radius:10px;background:transparent;padding:0 14px;min-height:44px;display:flex;align-items:center;justify-content:flex-start;gap:8px;font:600 16px var(--display);color:var(--muted);text-align:left}
 .seg svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.seg button[aria-pressed="true"],.tab[aria-selected="true"]{background:var(--raised);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 .devbar{display:flex;align-items:center;gap:14px;font-size:16px}
 .devbar[hidden]{display:none}
-.devbar .seg{flex:1}
-.devbar .seg button{min-height:44px}
-.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px}
-.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;gap:2px;padding:9px 4px 8px;background:var(--panel);border:1px solid var(--line);border-bottom:3px solid var(--line);border-radius:8px;min-width:0}
-.tab .num{font:600 13px/1 var(--display);color:var(--muted);font-variant-numeric:tabular-nums}
-.tab .nm{font:600 17px/1.15 var(--display);overflow-wrap:anywhere;text-align:center}
-.tab[aria-selected="true"]{border-color:var(--accent);border-bottom-color:var(--accent)}
+.devbar .seg{flex:1;flex-direction:row}
+.devbar .seg button{flex:1;justify-content:center;min-height:36px}
+.tabs{display:flex;flex-direction:column;gap:4px;padding:4px;border-radius:12px;background:var(--well)}
+.tab{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:transparent;min-width:0;text-align:left}
+.tab .num{font:600 12px/1 var(--display);color:var(--muted);font-variant-numeric:tabular-nums;min-width:20px}
+.tab .nm{font:600 16px/1.15 var(--display);color:var(--muted);overflow-wrap:anywhere}
 .tab[aria-selected="true"] .num,.tab[aria-selected="true"] .nm{color:var(--accent)}
+/* The selected concept's "idea" from sounds.json */
+.idea{background:var(--paper);border-left:4px solid var(--accent);padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.idea[hidden]{display:none}
+.idea .k{font:600 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.idea h3{font-size:22px}
+.idea p{margin:0}
 
-body.locked .bench,body.locked .notes{display:none}
+body.locked .bench,body.locked .notes,body.locked .keys{display:none}
 .gate{display:flex;flex-direction:column;gap:10px;max-width:360px;margin:40px 0;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
 .gate[hidden]{display:none}
 .gate h2{font-size:20px}
 .gate input{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink)}
 .gate button{padding:10px 12px;border:0;border-radius:6px;background:var(--accent);color:var(--on-accent);font-weight:600}
-.notes{border-top:1px solid var(--line);padding-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 28px;font-size:14.5px;color:var(--muted)}
-.notes h2{font-size:17px;color:var(--ink);margin-bottom:4px}
+.notes{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px 20px;display:flex;flex-direction:column;gap:12px;font-size:14.5px;color:var(--muted)}
+.notes[hidden]{display:none}
+.notes > h2{font-size:19px;color:var(--ink)}
+.notes > h2:empty{display:none}
+.notes-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 28px}
+.notes-list h3{font-size:17px;color:var(--ink);margin-bottom:4px}
 .notes p{margin:0}
 .notes ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 </style>
@@ -147,9 +169,22 @@ body.locked .bench,body.locked .notes{display:none}
 </form>
 
 <div class="bench">
-  <section class="stage" data-i18n-aria="carDisplay" aria-label="Car display">
-    <div class="screen">
-      <div class="status"><span><b>09:41</b></span><span data-i18n="sampleScreen">Sample screen</span><span><b>21 °C</b> · <b>312 km</b></span></div>
+  <section class="pane pane-1" id="pane-taste" aria-labelledby="h-taste">
+    <h2 class="step-h" id="h-taste"><span data-i18n="stepTaste">Sound family</span></h2>
+    <div class="seg" id="seg" role="group" data-i18n-aria="taste" aria-label="Sound family"></div>
+  </section>
+
+  <section class="pane pane-2" aria-labelledby="h-concept">
+    <h2 class="step-h" id="h-concept"><span data-i18n="stepConcept">Concept</span></h2>
+    <div class="tabs" id="tabs" role="tablist" aria-orientation="vertical" data-i18n-aria="concept" aria-label="Concept"></div>
+    <div class="devbar" id="devbar" hidden><div class="seg" id="banks" role="group" data-i18n-aria="bank" aria-label="Bank"></div></div>
+    <div class="idea" id="idea" hidden><span class="k" data-i18n="aboutConcept">About this concept</span><h3 id="idea-name"></h3><p id="idea-text"></p></div>
+  </section>
+
+  <section class="pane pane-3 stage" aria-labelledby="h-try">
+    <h2 class="step-h" id="h-try"><span><span data-i18n="stepTry">Try it on the sample screen below</span><span class="arr" aria-hidden="true">↓</span></span></h2>
+    <div class="screen" role="group" data-i18n-aria="carDisplay" aria-label="Car display">
+      <div class="status"><span><b>09:41</b></span><span><b>21 °C</b> · <b>312 km</b></span></div>
       <div class="mid">
         <div class="dialog" id="dialog">
           <h2 id="dlg-q"></h2>
@@ -168,16 +203,11 @@ body.locked .bench,body.locked .notes{display:none}
     </div>
     <div class="under"><span id="loadmsg" data-i18n="loadingSounds">Loading sounds…</span></div>
   </section>
-
-  <section class="pick" data-i18n-aria="concepts" aria-label="Concepts">
-    <div class="seg" id="seg" role="group" data-i18n-aria="taste" aria-label="Taste"></div>
-    <div class="tabs" id="tabs" role="tablist" data-i18n-aria="concept" aria-label="Concept"></div>
-    <div class="devbar" id="devbar" hidden><div class="seg" id="banks" role="group" data-i18n-aria="bank" aria-label="Bank"></div></div>
-    <div class="keys"><span class="label" data-i18n="keyCommands">Key commands:</span><span><kbd>Enter</kbd> <span data-i18n="kConfirm">confirm</span></span><span><kbd>Esc</kbd> <span data-i18n="kCancel">cancel</span></span><span><kbd>1</kbd> <span data-i18n="kTo">to</span> <kbd>9</kbd> <span data-i18n="kConcept">concept</span></span><span><kbd>T</kbd> <span data-i18n="kTaste">next taste</span></span><span id="bankkeys" hidden></span></div>
-  </section>
 </div>
 
-<footer class="notes" id="notes"></footer>
+<footer class="notes" id="notes"><h2 id="notes-title"></h2><div class="notes-list" id="notes-list"></div></footer>
+
+<div class="keys"><span class="label" data-i18n="keyCommands">Keyboard shortcuts:</span><span><kbd>Enter</kbd> <span data-i18n="kConfirm">confirm</span></span><span><kbd>Esc</kbd> <span data-i18n="kCancel">cancel</span></span><span><kbd>1</kbd> <span data-i18n="kTo">to</span> <kbd>9</kbd> <span data-i18n="kConcept">concept</span></span><span><kbd>T</kbd> <span data-i18n="kTaste">next sound family</span></span><span id="bankkeys" hidden></span></div>
 </div>
 
 <script>
@@ -204,10 +234,11 @@ function icon(name){
 /* ---------- language ---------- */
 // Page labels. Content text comes from sounds.json, where any text can be "..." or { "en": "...", "ja": "..." }.
 const UI = {
-  en: { carDisplay: "Car display", sampleScreen: "Sample screen", cancel: "Cancel", confirm: "Confirm", lastPlayed: "Last played:",
-    noneYet: "none yet", volume: "Volume", loadingSounds: "Loading sounds…", concepts: "Concepts", taste: "Taste", concept: "Concept",
-    bank: "Bank", keyCommands: "Key commands:", kConfirm: "confirm", kCancel: "cancel", kTo: "to", kConcept: "concept",
-    kTaste: "next taste", kBank: "bank", language: "Language", roleConfirm: "confirm", roleCancel: "cancel",
+  en: { carDisplay: "Car display", stepTaste: "Sound family", stepConcept: "Concept", stepTry: "Try it on the sample screen below",
+    aboutConcept: "About this concept", cancel: "Cancel", confirm: "Confirm", lastPlayed: "Last played:",
+    noneYet: "none yet", volume: "Volume", loadingSounds: "Loading sounds…", taste: "Sound family", concept: "Concept",
+    bank: "Bank", keyCommands: "Keyboard shortcuts:", kConfirm: "confirm", kCancel: "cancel", kTo: "to", kConcept: "concept",
+    kTaste: "next sound family", kBank: "bank", language: "Language", roleConfirm: "confirm", roleCancel: "cancel",
     loading: "loading…", centre: "centre", fileNotFound: "File not found: ", notLoaded: " (not loaded)",
     noSound: r => `no ${r} sound set`, apply: "Apply this change?", tasteN: n => "Taste " + n, conceptN: n => "Concept " + n,
     notFound: (f, st) => `${f} was not found (HTTP ${st}).`, badJson: (f, m) => `${f} is not valid JSON: ${m}`,
@@ -215,9 +246,10 @@ const UI = {
     missing: (ok, n, list) => `${ok} of ${n} sounds loaded. Not found or unreadable: ${list}`,
     cannotPlay: f => `This browser could not play ${f}. Click the page once and try again, or check the file format.`,
     gateTitle: "This page is password protected.", password: "Password", unlock: "Open", wrongPw: "Wrong password. Try again." },
-  ja: { carDisplay: "車載ディスプレイ", sampleScreen: "サンプル画面", cancel: "キャンセル", confirm: "確定", lastPlayed: "最後に再生:",
-    noneYet: "まだありません", volume: "音量", loadingSounds: "サウンドを読み込み中…", concepts: "コンセプト", taste: "テイスト", concept: "コンセプト",
-    bank: "バンク", keyCommands: "キー操作:", kConfirm: "確定", kCancel: "キャンセル", kTo: "〜", kConcept: "コンセプト",
+  ja: { carDisplay: "車載ディスプレイ", stepTaste: "テイスト", stepConcept: "コンセプト", stepTry: "下のサンプル画面で試す",
+    aboutConcept: "このコンセプトについて", cancel: "キャンセル", confirm: "確定", lastPlayed: "最後に再生:",
+    noneYet: "まだありません", volume: "音量", loadingSounds: "サウンドを読み込み中…", taste: "テイスト", concept: "コンセプト",
+    bank: "バンク", keyCommands: "キーボードショートカット:", kConfirm: "確定", kCancel: "キャンセル", kTo: "〜", kConcept: "コンセプト",
     kTaste: "次のテイスト", kBank: "バンク", language: "言語", roleConfirm: "確定", roleCancel: "キャンセル",
     loading: "読み込み中…", centre: "スペクトル重心", fileNotFound: "ファイルが見つかりません: ", notLoaded: "（未読み込み）",
     noSound: r => `${r}音が設定されていません`, apply: "この変更を適用しますか？", tasteN: n => "テイスト " + n, conceptN: n => "コンセプト " + n,
@@ -436,20 +468,21 @@ function renderStatic(){
   $("subtitle").textContent = L(cfg.subtitle) || "";
   $("intro").textContent = L(cfg.intro) || "";
   const dlg = cfg.dialog || {}; $("dlg-q").textContent = L(dlg.question) || T("apply"); $("dlg-b").textContent = L(dlg.body) || ""; setGauge("idle");
-  const notes = $("notes"); notes.innerHTML = "";
-  (cfg.notes || []).forEach(n => { const d = el("div"); d.appendChild(el("h2", "", L(n.title)));
+  $("notes-title").textContent = L(cfg.notes_title) || "";
+  const notes = $("notes-list"); notes.innerHTML = "";
+  (cfg.notes || []).forEach(n => { const d = el("div"); d.appendChild(el("h3", "", L(n.title)));
     if(n.text) d.appendChild(el("p", "", L(n.text)));
     const pts = L(n.points);
     if(Array.isArray(pts) && pts.length){ const ul = el("ul"); pts.forEach(t => ul.appendChild(el("li", "", t))); d.appendChild(ul); }
     notes.appendChild(d); });
-  notes.hidden = !(cfg.notes || []).length;
+  $("notes").hidden = !(cfg.notes || []).length;
 }
 function render(){
   if(!cfg) return;
   if(taste >= cfg.tastes.length) taste = 0;
   const list = concepts(); if(current >= list.length) current = 0;
   applyTaste();
-  const seg = $("seg"); seg.innerHTML = ""; seg.hidden = cfg.tastes.length < 2;
+  const seg = $("seg"); seg.innerHTML = ""; $("pane-taste").hidden = cfg.tastes.length < 2;
   cfg.tastes.forEach((t, i) => { const b = el("button"), ic = icon(t.icon); if(ic) b.appendChild(ic);
     b.appendChild(el("span", "", L(t.label) || T("tasteN", i + 1))); b.type = "button"; b.setAttribute("aria-pressed", i === taste);
     b.addEventListener("click", () => { taste = i; render(); }); seg.appendChild(b); });
@@ -466,6 +499,8 @@ function render(){
   list.forEach((c, i) => { const tb = el("button", "tab"); tb.type = "button"; tb.setAttribute("role", "tab"); tb.setAttribute("aria-selected", i === current);
     tb.appendChild(el("span", "num", DEV ? soundId(i) : i + 1)); tb.appendChild(el("span", "nm", L(c.name) || T("conceptN", i + 1)));
     tb.addEventListener("click", () => { current = i; render(); }); tabs.appendChild(tb); });
+  const c = list[current], idea = c ? L(c.idea) : "";
+  $("idea").hidden = !idea; $("idea-name").textContent = c ? L(c.name) || T("conceptN", current + 1) : ""; $("idea-text").textContent = idea || "";
 }
 
 $("btn-confirm").addEventListener("click", () => cfg && !locked && press("confirm"));
