@@ -789,6 +789,49 @@ def c_o5_cancel():                                   # ocarina: soft slide down 
 
 CONCEPTS[9] = ("organic", 5, "breath", a_o5_confirm, a_o5_cancel)
 
+# =====================================================================
+# Futuristic 4 "Bloom", re-voiced in all banks: richer chords than a triad, brighter source,
+# brightness opening further. Confirm rolls the chord upward and opens; cancel rolls a reduced
+# voicing downward and closes. No semitones between voices, so nothing turns dissonant.
+#   a: F add9 (F5 C6 G6 A6)   b: F 6/9 (F5 A5 D6 G6)   c: quartal, stacked fourths (F5 Bb5 Eb6 Ab6)
+# =====================================================================
+def bright_voice(f, dur, attack, tau, bright, nharm=14, detune=6.0):
+    """Two detuned sawtooth-like voices; `bright` (array) sets how fast the harmonics fall off."""
+    x = t(dur)
+    out = np.zeros(len(x))
+    for det in (-detune / 2, detune / 2):
+        ph = 2 * np.pi * f * 2 ** (det / 1200) * x
+        for n in range(1, nharm + 1):
+            if n * f > 7000:
+                break
+            out += np.sin(n * ph) * bright ** (n - 1) / n ** 0.7
+    return out * np.minimum(x / attack, 1.0) * np.exp(-np.maximum(x - attack, 0) / tau)
+
+def rolled(freqs, d, stagger, attack, tau, b0, b1, b_time, level_step=0.08, lp_hz=5000, tail=-17):
+    buf = np.zeros(int(SR * (d + 0.02)))
+    for i, f in enumerate(freqs):
+        di = d - stagger * i
+        x = t(di)
+        bright = b0 + (b1 - b0) * np.minimum(x / b_time, 1.0) if b1 >= b0 else b1 + (b0 - b1) * np.exp(-x / b_time)
+        place(buf, (1.0 - level_step * i) * bright_voice(f, di, attack, tau, bright), stagger * i)
+    return room(lp(buf, lp_hz), tau=0.05, length=0.16, mix_db=tail)
+
+CHORDS = {
+    "a": ((698.46, 1046.5, 1567.98, 1760.0), (1567.98, 1046.5, 698.46)),     # F add9 / G6 C6 F5
+    "b": ((698.46, 880.0, 1174.66, 1567.98), (1174.66, 880.0, 698.46)),      # F 6/9 / D6 A5 F5
+    "c": ((698.46, 932.33, 1244.51, 1661.22), (1244.51, 932.33, 698.46)),    # quartal / Eb6 Bb5 F5
+}
+
+def bloom_confirm(bank):
+    tau = 0.066 if bank == "a" else 0.076            # add9's top note enters last, so it decays a bit faster
+    return rolled(CHORDS[bank][0], 0.26, 0.022, 0.025, tau, 0.25, 0.85, 0.13, lp_hz=5500, tail=-17)
+
+def bloom_cancel(bank):
+    return rolled(CHORDS[bank][1], 0.2, 0.020, 0.015, 0.055, 0.7, 0.15, 0.05, level_step=-0.1, lp_hz=2600, tail=-21)
+
+CONCEPTS[3] = ("futuristic", 4, "bloom", keep_stream(f4_confirm, lambda: bloom_confirm("a")),
+               keep_stream(f4_cancel, lambda: bloom_cancel("a")))
+
 
 SLUGS = [("futuristic", 1, "step"), ("futuristic", 2, "glass"), ("futuristic", 3, "vowel"), ("futuristic", 4, "bloom"),
          ("futuristic", 5, "tick"), ("organic", 1, "wood"), ("organic", 2, "water"), ("organic", 3, "bird"),
@@ -799,7 +842,10 @@ def bank_concepts(prefix):
     out = []
     for taste, num, slug in SLUGS:
         k = f"{prefix}_{taste[0]}{num}"
-        if slug == "vowel":
+        if slug == "bloom":
+            out.append((taste, num, slug, keep_stream(g[k + "_confirm"], lambda p=prefix: bloom_confirm(p)),
+                        keep_stream(g[k + "_cancel"], lambda p=prefix: bloom_cancel(p))))
+        elif slug == "vowel":
             out.append((taste, num, slug, keep_stream(g[k + "_confirm"], g[prefix + "_vowel_confirm"]),
                         keep_stream(g[k + "_cancel"], g[prefix + "_vowel_cancel"])))
         else:

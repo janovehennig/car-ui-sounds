@@ -45,7 +45,7 @@ You never need to touch `index.html`.
 | --- | --- | --- | --- |
 | `password_sha256` | top level | no | Turns on the password screen. Set it with `tools/set_password.py`, never by hand. |
 | `title`, `intro` | top level | no | Page heading and the paragraph under it. |
-| `dialog.question`, `dialog.body` | top level | no | Text on the mock car display. |
+| `dialog.question`, `dialog.body` | top level | no | Text on the mock car display. `\n` starts a new line, for example after the first sentence. |
 | `dialog.gauge` | top level | no | A bar on the display, in percent: `{ "idle": 80, "confirmed": 80, "cancelled": 100 }`. Use it for level settings such as brightness. Left out, no bar is shown. |
 | `notes` | top level | no | List of blocks at the foot of the page: `{ "title", "text" }` for a paragraph, `{ "title", "points": [ ... ] }` for bullet points, or both. |
 | `label` | taste | yes | Name on the taste switch. With one taste the switch is hidden. |

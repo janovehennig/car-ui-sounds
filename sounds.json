@@ -2,7 +2,7 @@
   "password_sha256": "6ae6a58520a695ba1083f8108a86f4b4d1efce8c005f847178b8e3535f20d116",
   "title": { "en": "Confirm and cancel sound concepts", "ja": "確定音とキャンセル音のコンセプト" },
   "dialog": {
-    "question": { "en": "Faster route found. Save 6 min?", "ja": "より速いルートが見つかりました。6分短縮しますか？" },
+    "question": { "en": "Faster route found. Save 6 min?", "ja": "より速いルートが見つかりました。\n6分短縮しますか？" },
     "body": { "en": "Slow traffic ahead on your current route. The new one is 4 km longer.", "ja": "現在のルートの先で渋滞しています。新しいルートは 4 km 長くなります。" }
   },
   "notes": [
