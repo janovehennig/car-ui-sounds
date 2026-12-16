@@ -71,10 +71,11 @@ body[data-shape="round"] .btns button{border-radius:29px}
 
 .pick{display:flex;flex-direction:column;gap:14px}
 .seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
-.seg button{border:0;background:transparent;padding:11px 10px;font:600 17px var(--display);color:var(--muted)}
+.seg button{border:0;background:transparent;padding:0 10px;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;font:600 17px var(--display);color:var(--muted)}
+.seg svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 .tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px}
-.tab{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 8px;background:var(--panel);border:1px solid var(--line);border-bottom:3px solid var(--line);border-radius:8px;min-width:0}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;gap:2px;padding:9px 4px 8px;background:var(--panel);border:1px solid var(--line);border-bottom:3px solid var(--line);border-radius:8px;min-width:0}
 .tab .num{font:600 13px/1 var(--display);color:var(--muted);font-variant-numeric:tabular-nums}
 .tab .nm{font:600 17px/1.15 var(--display);overflow-wrap:anywhere;text-align:center}
 .tab[aria-selected="true"]{border-color:var(--accent);border-bottom-color:var(--accent)}
@@ -135,6 +136,16 @@ const $ = id => document.getElementById(id);
 let cfg = null, taste = 0, current = 0, ctx = null, master = null, resetTimer = 0;
 const sounds = {};   // file path -> {state:"loading"|"ready"|"missing", raw, buffer, ms20, centroid}
 
+// Taste icons, chosen by name with "icon" in sounds.json. Unknown or missing names show no icon.
+const ICONS = {
+  spark: "M12 3l1.9 6.1L20 11l-6.1 1.9L12 19l-1.9-6.1L4 11l6.1-1.9z",
+  leaf: "M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8"
+};
+function icon(name){
+  const d = ICONS[name]; if(!d) return null;
+  const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"), path = document.createElementNS(NS, "path");
+  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); path.setAttribute("d", d); svg.appendChild(path); return svg;
+}
 function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; }
 function concepts(){ return (cfg.tastes[taste] && cfg.tastes[taste].concepts) || []; }
 function entry(c, role){ const s = c && c[role]; return s ? (typeof s === "string" ? {file: s} : s) : null; }
@@ -263,7 +274,8 @@ function render(){
   const list = concepts(); if(current >= list.length) current = 0;
   applyTaste();
   const seg = $("seg"); seg.innerHTML = ""; seg.hidden = cfg.tastes.length < 2;
-  cfg.tastes.forEach((t, i) => { const b = el("button", "", t.label || "Taste " + (i + 1)); b.type = "button"; b.setAttribute("aria-pressed", i === taste);
+  cfg.tastes.forEach((t, i) => { const b = el("button"), ic = icon(t.icon); if(ic) b.appendChild(ic);
+    b.appendChild(el("span", "", t.label || "Taste " + (i + 1))); b.type = "button"; b.setAttribute("aria-pressed", i === taste);
     b.addEventListener("click", () => { taste = i; render(); }); seg.appendChild(b); });
   const tabs = $("tabs"); tabs.innerHTML = "";
   list.forEach((c, i) => { const tb = el("button", "tab"); tb.type = "button"; tb.setAttribute("role", "tab"); tb.setAttribute("aria-selected", i === current);

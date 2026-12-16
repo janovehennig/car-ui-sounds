@@ -32,7 +32,8 @@
   ],
   "tastes": [
     {
-      "label": "Futuristic / synthetic",
+      "label": "Futuristic",
+      "icon": "spark",
       "accent": "cool",
       "shape": "sharp",
       "concepts": [
@@ -99,7 +100,8 @@
       ]
     },
     {
-      "label": "Organic / nature",
+      "label": "Organic",
+      "icon": "leaf",
       "accent": "warm",
       "shape": "round",
       "concepts": [
