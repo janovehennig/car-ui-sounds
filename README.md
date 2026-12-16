@@ -141,7 +141,7 @@ Add `?dev` to the address (for example `http://localhost:8000/?dev`) to compare 
 - Banks come from each concept's `banks` field. Without `?dev`, the page shows and loads only bank `a`.
 - The 40 extra sounds: bank `b` "Tight" (dry, fast, precise) and bank `c` "Warm" (soft, round, wet).
   Each keeps its concept's idea and the shared rules, with a new gesture, source and envelope per sound.
-- Futuristic 3 is "Pulse" in all banks (it replaced "Sweep", whose direction did not read).
+- Futuristic 3 is "Vowel" in all banks. It replaced "Sweep", whose direction did not read, and a trial "Pulse".
   Files are in `sounds/b/` and `sounds/c/`.
 
 ## Using the page

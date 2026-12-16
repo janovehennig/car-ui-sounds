@@ -654,56 +654,68 @@ def c_o5_cancel():                                   # air-heavy sigh down a min
 
 
 # =====================================================================
-# Futuristic 3 "Pulse" replaces "Sweep" in all banks: rhythm carries the meaning, not pitch.
-# No pitch: noise (a), metallic FM (b), soft noise with a metallic hint (c).
-# Confirm: two pulses, accent on the second ("da-DUM"). Cancel: one pulse, darker.
+# Futuristic 3 "Vowel" replaces "Sweep" (and the "Pulse" trial) in all banks:
+# the timbre opens or closes like a mouth. A steady tone through three moving formants.
+# Confirm opens "oo" to "ah" or "ae" ("wa"). Cancel closes "ah" to "oo" ("ow"), shorter and darker.
 # =====================================================================
-def burst(dur, lo, hi, attack, tau):
-    """Band-passed noise burst: no pitch."""
+VOWELS = {                       # formant centres F1, F2, F3 in Hz
+    "oo": (350, 800, 2300),
+    "oh": (550, 900, 2400),
+    "ah": (750, 1200, 2500),
+    "ae": (700, 1750, 2600),
+    "ee": (320, 2200, 2900),
+}
+
+def vowel(f0, dur, start, end, move, curve=0.6, widths=(300, 450, 600), gains=(0.6, 1.0, 0.2), top=4500, tilt=0.3):
+    """Additive source-filter voice: each harmonic of f0 gets its level from three formants that
+    glide from vowel `start` to `end` within `move` seconds. No filter start-up, so the vowel change is clean."""
     x = t(dur)
-    return bp(rng.standard_normal(len(x)), lo, hi) * np.minimum(x / attack, 1.0) * np.exp(-np.maximum(x - attack, 0) / tau)
+    k = np.minimum(x / move, 1.0) ** curve
+    out = np.zeros(len(x))
+    for n in range(1, int(top / f0) + 1):
+        fn = n * f0
+        amp = np.zeros(len(x))
+        for a, b, w, g in zip(VOWELS[start], VOWELS[end], widths, gains):
+            fc = a * (b / a) ** k
+            amp += g / (1 + ((fn - fc) / (w / 2)) ** 2)
+        out += amp * np.sin(2 * np.pi * fn * x) / n ** tilt
+    return out
 
-def metal(fc, dur, attack, tau, ratio=1.414, idx0=6.0, idx_tau=0.02):
-    """FM with an irrational ratio and a high index: clangy, inharmonic, no clear pitch."""
-    x = t(dur)
-    idx = idx0 * np.exp(-x / idx_tau) + 1.5
-    ph = 2 * np.pi * fc * x
-    out = np.sin(ph + idx * np.sin(ratio * ph)) + 0.6 * np.sin(1.73 * ph + 0.7 * idx * np.sin(2.31 * ph))
-    return out * np.minimum(x / attack, 1.0) * np.exp(-np.maximum(x - attack, 0) / tau)
+def a_vowel_confirm():                               # "wa": oo opens to ae on D5
+    d = 0.24
+    sig = vowel(587.33, d, "oo", "ee", 0.10)
+    return room(sig * env(d, 0.010, 0.070), tau=0.04, length=0.14, mix_db=-21)
 
-def a_pulse_confirm():                               # noise da-DUM: second burst brighter and louder
-    buf = np.zeros(int(SR * 0.24))
-    place(buf, 0.45 * burst(0.08, 900, 2500, 0.001, 0.020), 0.0)
-    place(buf, 1.00 * burst(0.14, 1300, 3600, 0.001, 0.040), 0.070)
-    return room(buf, tau=0.03, length=0.10, mix_db=-22)
+def a_vowel_cancel():                                # "ow": ah closes to oo on C#5
+    d = 0.17
+    sig = vowel(554.37, d, "ae", "oo", 0.05, curve=0.8, top=3500)
+    return room(lp(sig * env(d, 0.008, 0.065), 2500), tau=0.03, length=0.10, mix_db=-24)
 
-def a_pulse_cancel():                                # one darker noise burst, then nothing
-    buf = np.zeros(int(SR * 0.14))
-    place(buf, burst(0.10, 600, 2000, 0.001, 0.028), 0.0)
-    return room(lp(buf, 2200), tau=0.02, length=0.07, mix_db=-25)
+def b_vowel_confirm():                               # fast, nasal "wa" on E5
+    d = 0.16
+    sig = vowel(659.26, d, "oo", "ee", 0.050, curve=0.6, widths=(220, 350, 450), gains=(0.6, 1.0, 0.3))
+    return room(sig * env(d, 0.002, 0.055), tau=0.015, length=0.06, mix_db=-28)
 
-def b_pulse_confirm():                               # metallic FM da-DUM, tight
-    buf = np.zeros(int(SR * 0.16))
-    place(buf, 0.45 * metal(850, 0.05, 0.0005, 0.012, idx0=3.0), 0.0)
-    place(buf, 1.00 * metal(850, 0.10, 0.0005, 0.030, idx0=5.0), 0.045)
-    return room(lp(buf, 3500, order=4), tau=0.015, length=0.05, mix_db=-28)
+def b_vowel_cancel():                                # fast "ow" on D5
+    d = 0.1
+    sig = vowel(587.33, d, "ae", "oo", 0.025, curve=0.8, widths=(220, 350, 450), gains=(0.6, 1.0, 0.2), top=3200)
+    return room(lp(sig * env(d, 0.002, 0.030), 2600), tau=0.012, length=0.05, mix_db=-30)
 
-def b_pulse_cancel():                                # one dull metallic hit
-    buf = np.zeros(int(SR * 0.08))
-    place(buf, metal(600, 0.06, 0.0005, 0.016, idx0=2.5), 0.0)
-    return room(lp(buf, 2500), tau=0.012, length=0.04, mix_db=-30)
+def c_vowel_confirm():                               # slow, breathy "wow" on C5
+    d = 0.28
+    x = t(d)
+    sig = vowel(523.25, d, "oo", "ae", 0.15, curve=0.8, widths=(380, 550, 700), top=4000)
+    k = np.minimum(x / 0.18, 1.0) ** 0.8
+    breath = bp(rng.standard_normal(len(x)), 600, 2600) * (0.25 + 0.35 * k)          # breath opens with the vowel
+    return room(lp((sig + 0.5 * breath * np.abs(sig).max()) * env(d, 0.025, 0.090), 3500), tau=0.05, length=0.18, mix_db=-17)
 
-def c_pulse_confirm():                               # soft noise puffs with a faint metallic shimmer
-    buf = np.zeros(int(SR * 0.3))
-    place(buf, 0.45 * burst(0.12, 700, 1800, 0.008, 0.035), 0.0)
-    second = burst(0.20, 900, 3000, 0.008, 0.070) + 0.12 * metal(1300, 0.20, 0.008, 0.060, idx0=3.0)
-    place(buf, 1.00 * second, 0.090)
-    return room(lp(buf, 3200), tau=0.05, length=0.16, mix_db=-17)
-
-def c_pulse_cancel():                                # one soft, muffled puff
-    buf = np.zeros(int(SR * 0.2))
-    place(buf, burst(0.16, 500, 1400, 0.008, 0.040), 0.0)
-    return room(lp(buf, 1600), tau=0.04, length=0.12, mix_db=-20)
+def c_vowel_cancel():                                # breathy "ow" closing on C5
+    d = 0.2
+    x = t(d)
+    sig = vowel(523.25, d, "ae", "oo", 0.08, curve=0.9, widths=(380, 550, 700), top=3000)
+    k = np.minimum(x / 0.09, 1.0) ** 0.9
+    breath = bp(rng.standard_normal(len(x)), 500, 1800) * (0.6 - 0.35 * k)
+    return room(lp((sig + 0.5 * breath * np.abs(sig).max()) * env(d, 0.015, 0.070), 2000), tau=0.04, length=0.12, mix_db=-20)
 
 def keep_stream(old_fn, new_fn):
     """Render new_fn with its own noise generator, and run old_fn only to advance the shared one.
@@ -718,10 +730,10 @@ def keep_stream(old_fn, new_fn):
             rng = shared
     return run
 
-CONCEPTS[2] = ("futuristic", 3, "pulse", keep_stream(f3_confirm, a_pulse_confirm), keep_stream(f3_cancel, a_pulse_cancel))
+CONCEPTS[2] = ("futuristic", 3, "vowel", keep_stream(f3_confirm, a_vowel_confirm), keep_stream(f3_cancel, a_vowel_cancel))
 
 
-SLUGS = [("futuristic", 1, "step"), ("futuristic", 2, "glass"), ("futuristic", 3, "pulse"), ("futuristic", 4, "bloom"),
+SLUGS = [("futuristic", 1, "step"), ("futuristic", 2, "glass"), ("futuristic", 3, "vowel"), ("futuristic", 4, "bloom"),
          ("futuristic", 5, "tick"), ("organic", 1, "wood"), ("organic", 2, "water"), ("organic", 3, "bird"),
          ("organic", 4, "pluck"), ("organic", 5, "breath")]
 
@@ -730,9 +742,9 @@ def bank_concepts(prefix):
     out = []
     for taste, num, slug in SLUGS:
         k = f"{prefix}_{taste[0]}{num}"
-        if slug == "pulse":
-            out.append((taste, num, slug, keep_stream(g[k + "_confirm"], g[prefix + "_pulse_confirm"]),
-                        keep_stream(g[k + "_cancel"], g[prefix + "_pulse_cancel"])))
+        if slug == "vowel":
+            out.append((taste, num, slug, keep_stream(g[k + "_confirm"], g[prefix + "_vowel_confirm"]),
+                        keep_stream(g[k + "_cancel"], g[prefix + "_vowel_cancel"])))
         else:
             out.append((taste, num, slug, g[k + "_confirm"], g[k + "_cancel"]))
     return out

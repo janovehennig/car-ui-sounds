@@ -92,19 +92,19 @@
           }
         },
         {
-          "name": { "en": "Pulse", "ja": "パルス" },
-          "idea": "Rhythm carries the meaning, not pitch.",
+          "name": { "en": "Vowel", "ja": "母音" },
+          "idea": "The timbre opens or closes like a mouth.",
           "confirm": {
-            "file": "sounds/futuristic_3_pulse_confirm.wav",
-            "note": "Two noise bursts, the second louder and brighter"
+            "file": "sounds/futuristic_3_vowel_confirm.wav",
+            "note": "A steady D5 whose vowel opens from oo to ee"
           },
           "cancel": {
-            "file": "sounds/futuristic_3_pulse_cancel.wav",
-            "note": "One darker noise burst, then nothing"
+            "file": "sounds/futuristic_3_vowel_cancel.wav",
+            "note": "A C#5 whose vowel closes from ae to oo"
           },
           "banks": {
-            "b": { "confirm": "sounds/b/futuristic_3_pulse_confirm.wav", "cancel": "sounds/b/futuristic_3_pulse_cancel.wav" },
-            "c": { "confirm": "sounds/c/futuristic_3_pulse_confirm.wav", "cancel": "sounds/c/futuristic_3_pulse_cancel.wav" }
+            "b": { "confirm": "sounds/b/futuristic_3_vowel_confirm.wav", "cancel": "sounds/b/futuristic_3_vowel_cancel.wav" },
+            "c": { "confirm": "sounds/c/futuristic_3_vowel_confirm.wav", "cancel": "sounds/c/futuristic_3_vowel_cancel.wav" }
           }
         },
         {
