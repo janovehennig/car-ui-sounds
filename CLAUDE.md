@@ -17,4 +17,5 @@ Static audition page for confirm and cancel UI sounds in a car. Hosted on GitHub
 - Preview: `python3 tools/serve.py` → http://localhost:8000/ (avoid plain `http.server`: its backlog of 5 drops parallel sound fetches)
 - Checks before every push: `.venv/bin/python tests/check_page.py` (default, extended and truncated configs; screenshots in `tests/out/`)
 - Regenerate samples: `cd tools && ../.venv/bin/python make_sounds.py` (all banks; bank a must stay byte-identical to `sounds/*.wav`), then copy chosen files from `tools/web16/` (bank a) and `tools/web16/b/`, `tools/web16/c/` into `sounds/`, `sounds/b/`, `sounds/c/` by hand
+- Submission: `tools/selection.py join|slice` (see README). The shared page plays `submission/`; dev banks keep the originals
 - The brief and the bank b/c briefs (`bank_briefs_b_c.md`) live in `private/` (git-ignored, never commit them)

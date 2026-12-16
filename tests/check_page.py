@@ -20,7 +20,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "tests" / "out"
-SITE_FILES = ["index.html", "sounds.json", ".nojekyll", "sounds"]
+SITE_FILES = ["index.html", "sounds.json", ".nojekyll", "sounds", "submission"]
 SUB = "car-ui-sounds"
 failures = []
 
@@ -162,7 +162,9 @@ def main():
 
         check(page.locator("#devbar").is_hidden(), "no bank switch without ?dev")
         n = page.evaluate("() => Object.keys(sounds).length")
-        check(n == len(files), f"normal view loads only bank a ({n} files)")
+        check(n == len(files), f"normal view loads only the concepts' own sounds ({n} files)")
+        own = page.evaluate("() => Object.keys(sounds)")
+        check(all(f.startswith("submission/") for f in own), "normal view plays the submission folder")
 
         print("1a. dev view (?dev)")
         dev, dev_errors = open_page(browser, url + "?dev", "1_dev.png")

@@ -63,14 +63,15 @@
           "name": { "en": "Step", "ja": "ステップ" },
           "idea": "Two FM notes. The interval tells the story: up a fifth for yes, down a fourth for no.",
           "confirm": {
-            "file": "sounds/futuristic_1_step_confirm.wav",
-            "note": "D6 to A6 with a bright strike and a faint air sweep"
+            "file": "submission/futuristic_1_step_confirm.wav",
+            "note": "Selected bank A, post-processed"
           },
           "cancel": {
-            "file": "sounds/futuristic_1_step_cancel.wav",
-            "note": "A5 to E5, darker, the second note droops"
+            "file": "submission/futuristic_1_step_cancel.wav",
+            "note": "Selected bank A, post-processed"
           },
           "banks": {
+            "a": { "confirm": "sounds/futuristic_1_step_confirm.wav", "cancel": "sounds/futuristic_1_step_cancel.wav" },
             "b": { "confirm": "sounds/b/futuristic_1_step_confirm.wav", "cancel": "sounds/b/futuristic_1_step_cancel.wav" },
             "c": { "confirm": "sounds/c/futuristic_1_step_confirm.wav", "cancel": "sounds/c/futuristic_1_step_cancel.wav" }
           }
@@ -79,14 +80,15 @@
           "name": { "en": "Glass", "ja": "グラス" },
           "idea": "One note only. The pitch bend inside it carries the meaning, which suits frequent use.",
           "confirm": {
-            "file": "sounds/futuristic_2_glass_confirm.wav",
-            "note": "A glassy E6 that scoops up into pitch"
+            "file": "submission/futuristic_2_glass_confirm.wav",
+            "note": "Selected bank C, post-processed"
           },
           "cancel": {
-            "file": "sounds/futuristic_2_glass_cancel.wav",
-            "note": "A D6 that sags a fourth as it fades"
+            "file": "submission/futuristic_2_glass_cancel.wav",
+            "note": "Selected bank C, post-processed"
           },
           "banks": {
+            "a": { "confirm": "sounds/futuristic_2_glass_confirm.wav", "cancel": "sounds/futuristic_2_glass_cancel.wav" },
             "b": { "confirm": "sounds/b/futuristic_2_glass_confirm.wav", "cancel": "sounds/b/futuristic_2_glass_cancel.wav" },
             "c": { "confirm": "sounds/c/futuristic_2_glass_confirm.wav", "cancel": "sounds/c/futuristic_2_glass_cancel.wav" }
           }
@@ -95,14 +97,15 @@
           "name": { "en": "Vowel", "ja": "母音" },
           "idea": "The timbre opens or closes like a mouth.",
           "confirm": {
-            "file": "sounds/futuristic_3_vowel_confirm.wav",
-            "note": "A steady D5 whose vowel opens from oo to ee"
+            "file": "submission/futuristic_3_vowel_confirm.wav",
+            "note": "Selected bank C, post-processed"
           },
           "cancel": {
-            "file": "sounds/futuristic_3_vowel_cancel.wav",
-            "note": "A C#5 whose vowel closes from ae to oo"
+            "file": "submission/futuristic_3_vowel_cancel.wav",
+            "note": "Selected bank C, post-processed"
           },
           "banks": {
+            "a": { "confirm": "sounds/futuristic_3_vowel_confirm.wav", "cancel": "sounds/futuristic_3_vowel_cancel.wav" },
             "b": { "confirm": "sounds/b/futuristic_3_vowel_confirm.wav", "cancel": "sounds/b/futuristic_3_vowel_cancel.wav" },
             "c": { "confirm": "sounds/c/futuristic_3_vowel_confirm.wav", "cancel": "sounds/c/futuristic_3_vowel_cancel.wav" }
           }
@@ -111,14 +114,15 @@
           "name": { "en": "Bloom", "ja": "ブルーム" },
           "idea": "Harmony in place of melody, with a soft attack. Calm and premium.",
           "confirm": {
-            "file": "sounds/futuristic_4_bloom_confirm.wav",
-            "note": "An open fifth brightens and a third completes the chord"
+            "file": "submission/futuristic_4_bloom_confirm.wav",
+            "note": "Selected bank C, post-processed"
           },
           "cancel": {
-            "file": "sounds/futuristic_4_bloom_cancel.wav",
-            "note": "The same fifth dims as the upper note lets go"
+            "file": "submission/futuristic_4_bloom_cancel.wav",
+            "note": "Selected bank C, post-processed"
           },
           "banks": {
+            "a": { "confirm": "sounds/futuristic_4_bloom_confirm.wav", "cancel": "sounds/futuristic_4_bloom_cancel.wav" },
             "b": { "confirm": "sounds/b/futuristic_4_bloom_confirm.wav", "cancel": "sounds/b/futuristic_4_bloom_cancel.wav" },
             "c": { "confirm": "sounds/c/futuristic_4_bloom_confirm.wav", "cancel": "sounds/c/futuristic_4_bloom_cancel.wav" }
           }
@@ -127,14 +131,15 @@
           "name": { "en": "Tick", "ja": "ティック" },
           "idea": "Minimal and close to a haptic click, under 100 ms. For controls pressed many times per drive.",
           "confirm": {
-            "file": "sounds/futuristic_5_tick_confirm.wav",
-            "note": "Two ticks, the second a fourth higher"
+            "file": "submission/futuristic_5_tick_confirm.wav",
+            "note": "Selected bank A, post-processed"
           },
           "cancel": {
-            "file": "sounds/futuristic_5_tick_cancel.wav",
-            "note": "One lower, duller tick"
+            "file": "submission/futuristic_5_tick_cancel.wav",
+            "note": "Selected bank A, post-processed"
           },
           "banks": {
+            "a": { "confirm": "sounds/futuristic_5_tick_confirm.wav", "cancel": "sounds/futuristic_5_tick_cancel.wav" },
             "b": { "confirm": "sounds/b/futuristic_5_tick_confirm.wav", "cancel": "sounds/b/futuristic_5_tick_cancel.wav" },
             "c": { "confirm": "sounds/c/futuristic_5_tick_confirm.wav", "cancel": "sounds/c/futuristic_5_tick_cancel.wav" }
           }
@@ -151,14 +156,15 @@
           "name": { "en": "Wood", "ja": "ウッド" },
           "idea": "Struck wood: familiar, warm and short by nature.",
           "confirm": {
-            "file": "sounds/organic_1_wood_confirm.wav",
-            "note": "Marimba bar, E5 to B5, with a water glint"
+            "file": "submission/organic_1_wood_confirm.wav",
+            "note": "Selected bank A, post-processed"
           },
           "cancel": {
-            "file": "sounds/organic_1_wood_cancel.wav",
-            "note": "Hollow block, D5 to A4, second hit softer"
+            "file": "submission/organic_1_wood_cancel.wav",
+            "note": "Selected bank A, post-processed"
           },
           "banks": {
+            "a": { "confirm": "sounds/organic_1_wood_confirm.wav", "cancel": "sounds/organic_1_wood_cancel.wav" },
             "b": { "confirm": "sounds/b/organic_1_wood_confirm.wav", "cancel": "sounds/b/organic_1_wood_cancel.wav" },
             "c": { "confirm": "sounds/c/organic_1_wood_confirm.wav", "cancel": "sounds/c/organic_1_wood_cancel.wav" }
           }
@@ -167,14 +173,15 @@
           "name": { "en": "Water", "ja": "ウォーター" },
           "idea": "A water drop rises in pitch by physics, so it already sounds like yes.",
           "confirm": {
-            "file": "sounds/organic_2_water_confirm.wav",
-            "note": "Two drops, the second one higher"
+            "file": "submission/organic_2_water_confirm.wav",
+            "note": "Selected bank A, post-processed"
           },
           "cancel": {
-            "file": "sounds/organic_2_water_cancel.wav",
-            "note": "A single plop that sinks"
+            "file": "submission/organic_2_water_cancel.wav",
+            "note": "Selected bank A, post-processed"
           },
           "banks": {
+            "a": { "confirm": "sounds/organic_2_water_confirm.wav", "cancel": "sounds/organic_2_water_cancel.wav" },
             "b": { "confirm": "sounds/b/organic_2_water_confirm.wav", "cancel": "sounds/b/organic_2_water_cancel.wav" },
             "c": { "confirm": "sounds/c/organic_2_water_confirm.wav", "cancel": "sounds/c/organic_2_water_cancel.wav" }
           }
@@ -183,14 +190,15 @@
           "name": { "en": "Bird", "ja": "バード" },
           "idea": "A short call in the range where hearing is most sensitive and easy to locate.",
           "confirm": {
-            "file": "sounds/organic_3_bird_confirm.wav",
-            "note": "Two rising chirps"
+            "file": "submission/organic_3_bird_confirm.wav",
+            "note": "Selected bank C, post-processed"
           },
           "cancel": {
-            "file": "sounds/organic_3_bird_cancel.wav",
-            "note": "One falling whistle"
+            "file": "submission/organic_3_bird_cancel.wav",
+            "note": "Selected bank C, post-processed"
           },
           "banks": {
+            "a": { "confirm": "sounds/organic_3_bird_confirm.wav", "cancel": "sounds/organic_3_bird_cancel.wav" },
             "b": { "confirm": "sounds/b/organic_3_bird_confirm.wav", "cancel": "sounds/b/organic_3_bird_cancel.wav" },
             "c": { "confirm": "sounds/c/organic_3_bird_confirm.wav", "cancel": "sounds/c/organic_3_bird_cancel.wav" }
           }
@@ -199,14 +207,15 @@
           "name": { "en": "Pluck", "ja": "プラック" },
           "idea": "One plucked string, two touches: open and ringing for yes, hand-muted for no.",
           "confirm": {
-            "file": "sounds/organic_4_pluck_confirm.wav",
-            "note": "Open string, A4 to E5"
+            "file": "submission/organic_4_pluck_confirm.wav",
+            "note": "Selected bank C, post-processed"
           },
           "cancel": {
-            "file": "sounds/organic_4_pluck_cancel.wav",
-            "note": "Muted string, D5 to A4"
+            "file": "submission/organic_4_pluck_cancel.wav",
+            "note": "Selected bank C, post-processed"
           },
           "banks": {
+            "a": { "confirm": "sounds/organic_4_pluck_confirm.wav", "cancel": "sounds/organic_4_pluck_cancel.wav" },
             "b": { "confirm": "sounds/b/organic_4_pluck_confirm.wav", "cancel": "sounds/b/organic_4_pluck_cancel.wav" },
             "c": { "confirm": "sounds/c/organic_4_pluck_confirm.wav", "cancel": "sounds/c/organic_4_pluck_cancel.wav" }
           }
@@ -215,14 +224,15 @@
           "name": { "en": "Breath", "ja": "ブレス" },
           "idea": "A blown pipe with audible air and a soft onset. The gentlest option.",
           "confirm": {
-            "file": "sounds/organic_5_breath_confirm.wav",
-            "note": "Breath condenses into a flute tone that rises a fourth, G5 to C6"
+            "file": "submission/organic_5_breath_confirm.wav",
+            "note": "Selected bank C, post-processed"
           },
           "cancel": {
-            "file": "sounds/organic_5_breath_cancel.wav",
-            "note": "An F5 that dissolves into breath while it sighs down to D5"
+            "file": "submission/organic_5_breath_cancel.wav",
+            "note": "Selected bank C, post-processed"
           },
           "banks": {
+            "a": { "confirm": "sounds/organic_5_breath_confirm.wav", "cancel": "sounds/organic_5_breath_cancel.wav" },
             "b": { "confirm": "sounds/b/organic_5_breath_confirm.wav", "cancel": "sounds/b/organic_5_breath_cancel.wav" },
             "c": { "confirm": "sounds/c/organic_5_breath_confirm.wav", "cancel": "sounds/c/organic_5_breath_cancel.wav" }
           }

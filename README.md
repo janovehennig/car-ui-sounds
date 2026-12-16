@@ -109,6 +109,8 @@ not to index it, but that is a request, not access control.
 | `index.html` | The page. Loads fonts from Google Fonts and nothing else from outside. |
 | `sounds.json` | All content: texts, tastes, concepts and which file plays where. |
 | `sounds/` | The audio files. The original 20 are 48 kHz, 16-bit, mono WAV. |
+| `submission/` | The selected, post-processed sounds the shared page plays. |
+| `tools/selection.py` | Joins a selection into one file for post-processing and slices it back. |
 | `tools/set_password.py` | Sets, changes or removes the page password. |
 | `tools/make_sounds.py` | Optional. The Python script that synthesised the original samples, banks a, b and c. |
 
@@ -138,11 +140,24 @@ Add `?dev` to the address (for example `http://localhost:8000/?dev`) to compare 
 - A bank switch appears under the concept tabs. The keys <kbd>A</kbd>, <kbd>B</kbd>, <kbd>C</kbd> switch banks too.
 - Tabs and "Last played" show sound IDs: taste prefix, concept number and bank letter, for example
   `f1a` (Futuristic, Step, bank a) or `o3b` (Organic, Bird, bank b).
-- Banks come from each concept's `banks` field. Without `?dev`, the page shows and loads only bank `a`.
+- Banks come from each concept's `banks` field. Bank `a` is `banks.a` if present, otherwise the
+  concept's own `confirm` and `cancel`.
+- Without `?dev`, the page plays only each concept's own `confirm` and `cancel`. These now point to
+  `submission/`: the selected, post-processed sounds.
 - The 40 extra sounds: bank `b` "Tight" (dry, fast, precise) and bank `c` "Warm" (soft, round, wet).
   Each keeps its concept's idea and the shared rules, with a new gesture, source and envelope per sound.
 - Futuristic 3 is "Vowel" in all banks. It replaced "Sweep", whose direction did not read, and a trial "Pulse".
   Files are in `sounds/b/` and `sounds/c/`.
+
+## Submission and post-processing
+
+The shared page plays `submission/`. To rebuild it from a new selection:
+
+1. Join the selected sounds into one file, one per second on a fixed grid, with cue markers:
+   `python3 tools/selection.py join private/selection/selection_for_post.wav f1a f2c f3c f4c f5a o1a o2a o3c o4c o5c`
+2. Post-process that file. Keep 48 kHz and the length; do not trim or shift the start.
+3. Slice it back: `python3 tools/selection.py slice PROCESSED.wav submission --layout private/selection/selection_for_post.txt`.
+   Each sound runs from its slot start to 10 ms before the next one, untrimmed, in 24-bit with its channels.
 
 ## Using the page
 
