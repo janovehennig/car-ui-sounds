@@ -5,6 +5,7 @@ Static audition page for confirm and cancel UI sounds in a car. Hosted on GitHub
 ## Rules
 
 - Single static `index.html`, no build step, no dependencies.
+- No requests to outside servers: fonts are self-hosted in `fonts/` (keep the OFL files next to them).
 - Content lives in `sounds.json`; adding or replacing sounds must never need an `index.html` edit.
 - New per-sound or per-concept data → optional field in `sounds.json` with a sensible default, documented in `README.md`.
 - Errors a non-developer can cause (bad path, bad JSON) are reported on the page in plain words.

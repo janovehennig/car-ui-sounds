@@ -107,7 +107,8 @@ not to index it, but that is a request, not access control.
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The page. Loads fonts from Google Fonts and nothing else from outside. |
+| `index.html` | The page. Loads nothing from outside: fonts are in `fonts/`. |
+| `fonts/` | Barlow Semi Condensed and Figtree as WOFF2 (Latin), with their SIL Open Font Licenses. |
 | `sounds.json` | All content: texts, tastes, concepts and which file plays where. |
 | `sounds/` | The audio files. The original 20 are 48 kHz, 16-bit, mono WAV. |
 | `submission/` | The selected, post-processed sounds the shared page plays. |
