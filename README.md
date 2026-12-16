@@ -118,8 +118,9 @@ Add `?dev` to the address (for example `http://localhost:8000/?dev`) to compare 
 - Tabs and "Last played" show sound IDs: concept number plus bank letter, for example `1a` or `3b`.
   IDs count within a taste, so `1a` is Step under Futuristic and Wood under Organic.
 - Banks come from each concept's `banks` field. Without `?dev`, the page shows and loads only bank `a`.
-- The 40 extra sounds: bank `b` "Tight" (shorter, drier, crisper) and bank `c` "Warm"
-  (softer attacks, lower filters, bright concepts a whole tone lower). Files are in `sounds/b/` and `sounds/c/`.
+- The 40 extra sounds: bank `b` "Tight" (dry, fast, precise) and bank `c` "Warm" (soft, round, wet).
+  Each keeps its concept's idea and the shared rules, with a new gesture, source and envelope per sound.
+  Files are in `sounds/b/` and `sounds/c/`.
 
 ## Using the page
 

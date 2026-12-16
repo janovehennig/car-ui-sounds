@@ -1,9 +1,8 @@
-"""Car UI sound sketches: confirm / cancel, two tastes, five concepts each, in three banks.
-Bank a: the sketches as briefed (20 files in ./sounds and ./web16).
-Bank b "Tight": shorter decays, drier tails, crisper attacks, slightly brighter.
-Bank c "Warm": softer attacks, lower filters, bright concepts a whole tone lower, wetter tails.
-b and c go to ./sounds/<bank> and ./web16/<bank>. 48 kHz mono, 24-bit (sounds) and 16-bit (web16).
-Deterministic (fixed seed per bank). Also writes manifest.json."""
+"""Car UI sound sketches: confirm / cancel, two tastes, five concepts each, three banks.
+Bank a: the sketches as briefed (./sounds, ./web16). Banks b "Tight" and c "Warm": re-imagined
+briefs per sound, same concept ideas and shared rules (./sounds/<bank>, ./web16/<bank>).
+48 kHz mono, 24-bit (sounds) and 16-bit (web16). Deterministic (fixed seed per bank).
+Run with bank letters to render only those, e.g. `make_sounds.py b c`. Also writes manifest.json."""
 import numpy as np, wave, os, json
 from scipy.signal import butter, sosfilt, fftconvolve, lfilter, resample_poly
 
@@ -13,14 +12,6 @@ OUT = os.path.join(HERE, "sounds")
 os.makedirs(OUT, exist_ok=True)
 rng = np.random.default_rng(7)
 
-# Bank knobs. Bank a must stay at the identity values so its files do not change.
-BANKS = {
-    "a": dict(att=1.0, decay=1.0, tail=0.0, lp=1.0, semi=0, hp=0, fit=None),
-    "b": dict(att=0.7, decay=0.7, tail=-3.5, lp=1.12, semi=0, hp=0, fit=(210, 160)),
-    "c": dict(att=1.8, decay=1.0, tail=1.5, lp=0.8, semi=-2, hp=380, fit=(245, 200)),
-}
-K = BANKS["a"]
-
 
 # ---------------- helpers ----------------
 def t(dur):
@@ -28,7 +19,6 @@ def t(dur):
 
 def env(dur, attack=0.003, tau=0.09):
     x = t(dur)
-    attack, tau = attack * K["att"], tau * K["decay"]
     return np.minimum(x / attack, 1.0) * np.exp(-np.maximum(x - attack, 0) / tau)
 
 def place(buf, sig, at):
@@ -40,7 +30,7 @@ def bp(sig, lo, hi, order=2):
     return sosfilt(butter(order, [lo, hi], btype="band", fs=SR, output="sos"), sig)
 
 def lp(sig, fc, order=2):
-    return sosfilt(butter(order, min(fc * K["lp"], 0.45 * SR), btype="low", fs=SR, output="sos"), sig)
+    return sosfilt(butter(order, fc, btype="low", fs=SR, output="sos"), sig)
 
 def hp(sig, fc, order=2):
     return sosfilt(butter(order, fc, btype="high", fs=SR, output="sos"), sig)
@@ -55,7 +45,7 @@ def room(sig, tau=0.05, length=0.22, mix_db=-20, lo=400, hi=6000):
     ir = rng.standard_normal(n) * np.exp(-np.arange(n) / (tau * SR))
     ir = bp(ir, lo, hi)
     ir /= np.sqrt(np.sum(ir ** 2))
-    return sig + fftconvolve(sig, ir)[:len(sig)] * 10 ** ((mix_db + K["tail"]) / 20)
+    return sig + fftconvolve(sig, ir)[:len(sig)] * 10 ** (mix_db / 20)
 
 def finish(sig, loud_db):
     """High-pass, fade ends, then level-match: loudest 50 ms window RMS = loud_db (peak capped at -1 dBFS)."""
@@ -156,7 +146,6 @@ def pad(freqs, dur, bright, attack, tau, nharm=7):
             ph = 2 * np.pi * f * 2 ** (det / 1200) * x
             for n in range(1, nharm + 1):
                 out += np.sin(n * ph) * bright ** (n - 1) / n
-    attack, tau = attack * K["att"], tau * K["decay"]
     return out * np.minimum(x / attack, 1.0) * np.exp(-np.maximum(x - attack, 0) / tau)
 
 def f4_confirm():
@@ -199,8 +188,8 @@ def struck(f, dur, ratios, amps, taus, click=0.5, click_band=(1500, 6000)):
     x = t(dur)
     out = np.zeros(len(x))
     for r, a, tau in zip(ratios, amps, taus):
-        out += a * np.sin(2 * np.pi * f * r * x) * np.exp(-x / (tau * K["decay"]))
-    out *= np.minimum(x / (0.0015 * K["att"]), 1.0)
+        out += a * np.sin(2 * np.pi * f * r * x) * np.exp(-x / tau)
+    out *= np.minimum(x / 0.0015, 1.0)
     n = int(0.006 * SR)
     out[:n] += click * bp(rng.standard_normal(n), *click_band) * np.hanning(2 * n)[n:]
     return out
@@ -209,7 +198,7 @@ def bubble(f0, rise, tau, dur, level=1.0):
     """Water-drop bubble: decaying sine whose pitch rises as the bubble closes."""
     x = t(dur)
     f = f0 * (1 + rise * x / dur)
-    return level * np.sin(phase(f)) * np.minimum(x / (0.002 * K["att"]), 1.0) * np.exp(-x / (tau * K["decay"]))
+    return level * np.sin(phase(f)) * np.minimum(x / 0.002, 1.0) * np.exp(-x / tau)
 
 # O1 Wood: struck bar and block
 def o1_confirm():
@@ -277,8 +266,8 @@ def pluck(f, dur, g, excite_fc):
 
 def o4_confirm():
     buf = np.zeros(int(SR * 0.42))
-    place(buf, 0.85 * pluck(440.00, 0.30, 0.985, 2800) * np.exp(-t(0.30) / (0.10 * K["decay"])), 0.0)     # A4
-    place(buf, 1.00 * pluck(659.26, 0.32, 0.988, 3200) * np.exp(-t(0.32) / (0.11 * K["decay"])), 0.100)   # E5
+    place(buf, 0.85 * pluck(440.00, 0.30, 0.985, 2800) * np.exp(-t(0.30) / 0.10), 0.0)     # A4
+    place(buf, 1.00 * pluck(659.26, 0.32, 0.988, 3200) * np.exp(-t(0.32) / 0.11), 0.100)   # E5
     return room(lp(buf, 4500), tau=0.05, length=0.18, mix_db=-20, lo=250, hi=5000)
 
 def o4_cancel():
@@ -294,7 +283,7 @@ def blown(f, dur, attack, release, air=0.35):
     tone = np.sin(ph) + 0.22 * np.sin(2 * ph) + 0.10 * np.sin(3 * ph)
     fm = float(np.mean(f))
     noise = bp(rng.standard_normal(len(x)), fm * 0.8, fm * 2.6)
-    a = np.minimum(x / (attack * K["att"]), 1.0) * np.minimum((dur - x) / release, 1.0)
+    a = np.minimum(x / attack, 1.0) * np.minimum((dur - x) / release, 1.0)
     chiff = np.exp(-x / 0.012)                                               # air burst at the start
     return (tone + air * noise / np.abs(noise).max() * (1 + 2.5 * chiff)) * a
 
@@ -346,6 +335,339 @@ def stats(x):
                 centroid=round(float((S * f).sum() / S.sum())),
                 band=round(float(S[(f >= 500) & (f <= 4000)].sum() / S.sum() * 100)))
 
+# =====================================================================
+# Banks B "Tight" and C "Warm": re-imagined briefs (private/bank_briefs_b_c.md).
+# Same concept ideas and shared rules as bank a; new gesture, source, envelope, space.
+# =====================================================================
+def saw(f, dur, top=6000):
+    """Band-limited sawtooth. f: number or per-sample array."""
+    x = t(dur)
+    fa = f * np.ones(len(x)) if np.isscalar(f) else f
+    ph = phase(fa)
+    out = np.zeros(len(x))
+    for n in range(1, int(top / float(np.max(fa))) + 1):
+        out += np.sin(n * ph) / n
+    return out
+
+def tri(f, dur, top=7000, detune_cents=0.0):
+    """Band-limited triangle; optional second voice detuned by detune_cents."""
+    x = t(dur)
+    fa = f * np.ones(len(x)) if np.isscalar(f) else f
+    out = np.zeros(len(x))
+    for det in ((0.0,) if not detune_cents else (-detune_cents / 2, detune_cents / 2)):
+        ph = phase(fa * 2 ** (det / 1200))
+        for k, n in enumerate(range(1, int(top / float(np.max(fa))) + 1, 2)):
+            out += (-1) ** k * np.sin(n * ph) / n ** 2
+    return out
+
+def slur(f0, f1, dur, at, width=0.006):
+    """Per-sample frequency: f0, then a smooth step to f1 around time `at`."""
+    x = t(dur)
+    s = 1 / (1 + np.exp(-(x - at) / width))
+    return f0 * (f1 / f0) ** s
+
+def glide(f0, f1, dur, curve=1.0):
+    x = t(dur)
+    return f0 * (f1 / f0) ** ((x / dur) ** curve)
+
+def click(n_ms, lo, hi, level=1.0):
+    n = int(n_ms / 1000 * SR)
+    return level * bp(rng.standard_normal(n), lo, hi) * np.hanning(2 * n)[n:]
+
+def partials(f, dur, ratios, amps, taus, attack):
+    """Sum of decaying sines over a frequency (number or array)."""
+    x = t(dur)
+    fa = f * np.ones(len(x)) if np.isscalar(f) else f
+    ph = phase(fa)
+    out = np.zeros(len(x))
+    for r, a, tau in zip(ratios, amps, taus):
+        out += a * np.sin(r * ph) * np.exp(-x / tau)
+    return out * np.minimum(x / attack, 1.0)
+
+
+# ---------- bank b: Tight ----------
+def b_f1_confirm():                                  # rising major triad of pulses
+    buf = np.zeros(int(SR * 0.26))
+    for i, f in enumerate((1046.5, 1318.51, 1567.98)):
+        place(buf, (0.8 + 0.1 * i) * saw(f, 0.12) * env(0.12, 0.001, 0.022), 0.038 * i)
+    return room(lp(buf, 5000), tau=0.02, length=0.08, mix_db=-27)
+
+def b_f1_cancel():                                   # down a fourth
+    buf = np.zeros(int(SR * 0.2))
+    place(buf, saw(783.99, 0.11) * env(0.11, 0.001, 0.020), 0.0)
+    place(buf, 0.7 * saw(587.33, 0.12) * env(0.12, 0.001, 0.020), 0.040)
+    return room(lp(buf, 2800), tau=0.02, length=0.06, mix_db=-29)
+
+def b_f2_confirm():                                  # one A6, flicks up a tone
+    f = slur(1760.0, 1975.53, 0.16, 0.045, 0.004)
+    return room(fm_note(f, 0.16, ratio=1.41, idx0=1.4, idx_tau=0.02, tau=0.040, sub=0.0), tau=0.02, length=0.08, mix_db=-27)
+
+def b_f2_cancel():                                   # one G6, flicks down a tone
+    f = slur(1567.98, 1396.91, 0.13, 0.035, 0.004)
+    return room(lp(fm_note(f, 0.13, ratio=1.41, idx0=1.0, idx_tau=0.015, tau=0.030, sub=0.0), 3000),
+                tau=0.015, length=0.06, mix_db=-30)
+
+def _train(gaps, centres, levels, dur):
+    buf = np.zeros(int(SR * dur))
+    at = 0.0
+    for g, c, l in zip(gaps, centres, levels):
+        n = int(0.012 * SR)
+        x = np.arange(n) / SR
+        burst = bp(rng.standard_normal(n), c * 0.7, c * 1.4) * np.exp(-x / 0.004) * np.minimum(x / 0.0003, 1)
+        place(buf, l * burst, at)
+        at += g
+    return buf
+
+def b_f3_confirm():                                  # accelerating ratchet, rising band
+    gaps = np.geomspace(0.026, 0.010, 7)
+    centres = np.geomspace(900, 3500, 7)
+    return _train(gaps, centres, np.linspace(0.6, 1.0, 7), 0.2)
+
+def b_f3_cancel():                                   # decelerating ratchet, falling band
+    gaps = np.geomspace(0.010, 0.026, 5)
+    centres = np.geomspace(2200, 700, 5)
+    return lp(_train(gaps, centres, np.linspace(1.0, 0.45, 5), 0.16), 3000)
+
+def _epiano(f, dur, tau, idx=1.5):
+    return fm_note(f, dur, ratio=1.0, idx0=idx, idx_tau=0.02, tau=tau, sub=0.0)
+
+def b_f4_confirm():                                  # major stab plus octave sparkle
+    buf = np.zeros(int(SR * 0.22))
+    for f in (1046.5, 1318.51, 1567.98):
+        place(buf, 0.6 * _epiano(f, 0.18, 0.045), 0.0)
+    place(buf, 0.35 * _epiano(2093.0, 0.14, 0.035, idx=0.8), 0.030)
+    return room(buf, tau=0.02, length=0.08, mix_db=-26)
+
+def b_f4_cancel():                                   # open fifth, the fifth stops first
+    buf = np.zeros(int(SR * 0.18))
+    place(buf, 0.8 * _epiano(1046.5, 0.16, 0.040), 0.0)
+    place(buf, 0.6 * _epiano(1567.98, 0.16, 0.015), 0.0)
+    return room(lp(buf, 2500), tau=0.015, length=0.06, mix_db=-29)
+
+def b_f5_confirm():                                  # two needle clicks
+    buf = np.zeros(int(SR * 0.08))
+    place(buf, 0.8 * tick(2400.0, 0.005, 2500, 6000, click=0.7, dur=0.03), 0.0)
+    place(buf, 1.0 * tick(3200.0, 0.005, 2500, 6000, click=0.7, dur=0.03), 0.022)
+    return buf
+
+def b_f5_cancel():                                   # one blunt click
+    buf = np.zeros(int(SR * 0.05))
+    place(buf, tick(1600.0, 0.005, 1000, 3000, click=1.0, dur=0.03), 0.0)
+    return lp(buf, 3000)
+
+def b_o1_confirm():                                  # claves, up a fifth
+    buf = np.zeros(int(SR * 0.2))
+    bar = dict(ratios=(1, 2.76, 5.4), amps=(1.0, 0.25, 0.06), taus=(0.030, 0.012, 0.005), click=0.6, click_band=(2000, 7000))
+    place(buf, 0.85 * struck(1567.98, 0.12, **bar), 0.0)
+    place(buf, 1.00 * struck(2349.32, 0.12, **bar), 0.045)
+    return room(buf, tau=0.015, length=0.06, mix_db=-28)
+
+def b_o1_cancel():                                   # damped knocks, down a fourth
+    buf = np.zeros(int(SR * 0.16))
+    bar = dict(ratios=(1, 2.76, 5.4), amps=(1.0, 0.2, 0.04), taus=(0.018, 0.008, 0.004), click=0.8, click_band=(800, 3000))
+    place(buf, 1.00 * struck(1174.66, 0.09, **bar), 0.0)
+    place(buf, 0.70 * struck(880.0, 0.09, **bar), 0.040)
+    return room(lp(buf, 3000), tau=0.012, length=0.05, mix_db=-30)
+
+def b_o2_confirm():                                  # one quick drop, strong rise
+    buf = np.zeros(int(SR * 0.14))
+    place(buf, bubble(1150, 0.9, 0.025, 0.09), 0.0)
+    buf[:int(0.002 * SR)] += click(2, 2500, 8000, 0.25)
+    return room(buf, tau=0.02, length=0.07, mix_db=-26)
+
+def b_o2_cancel():                                   # one short sinking drip
+    buf = np.zeros(int(SR * 0.11))
+    place(buf, bubble(900, -0.35, 0.020, 0.07), 0.0)
+    x = t(0.03)
+    place(buf, 0.15 * lp(rng.standard_normal(len(x)), 1800) * np.exp(-x / 0.008), 0.0)
+    return room(lp(buf, 2800), tau=0.015, length=0.05, mix_db=-28)
+
+def b_o3_confirm():                                  # tweet plus chip
+    buf = np.zeros(int(SR * 0.16))
+    place(buf, chirp(2200, 3600, 0.050), 0.0)
+    place(buf, 0.7 * chirp(3300, 3500, 0.022), 0.070)
+    return room(buf, tau=0.02, length=0.07, mix_db=-26, lo=1200, hi=7000)
+
+def b_o3_cancel():                                   # one falling chip
+    buf = np.zeros(int(SR * 0.1))
+    place(buf, chirp(3000, 2000, 0.045, h2=0.1), 0.0)
+    return room(lp(buf, 4000), tau=0.015, length=0.05, mix_db=-28, lo=1000, hi=5000)
+
+def b_o4_confirm():                                  # bright pick, up an octave
+    buf = np.zeros(int(SR * 0.24))
+    place(buf, 0.85 * pluck(659.26, 0.16, 0.99, 5000) * np.exp(-t(0.16) / 0.060), 0.0)
+    place(buf, 1.00 * pluck(1318.51, 0.16, 0.99, 6000) * np.exp(-t(0.16) / 0.055), 0.060)
+    return room(lp(buf, 6000), tau=0.02, length=0.08, mix_db=-26, lo=250, hi=6000)
+
+def b_o4_cancel():                                   # muted ghost notes, down a fourth
+    buf = np.zeros(int(SR * 0.16))
+    place(buf, 1.00 * pluck(987.77, 0.09, 0.90, 1800), 0.0)
+    place(buf, 0.70 * pluck(739.99, 0.10, 0.90, 1500), 0.055)
+    return room(lp(buf, 2800), tau=0.015, length=0.05, mix_db=-29, lo=300, hi=3500)
+
+def b_o5_confirm():                                  # two pan-pipe toots, up a fourth
+    buf = np.zeros(int(SR * 0.2))
+    place(buf, 0.85 * blown(1174.66 * np.ones(int(0.08 * SR)), 0.08, 0.006, 0.030, air=0.3), 0.0)
+    place(buf, 1.00 * blown(1567.98 * np.ones(int(0.09 * SR)), 0.09, 0.006, 0.030, air=0.3), 0.075)
+    return room(buf, tau=0.02, length=0.07, mix_db=-26, lo=400, hi=5000)
+
+def b_o5_cancel():                                   # one toot gliding down a tone
+    f = glide(987.77, 880.0, 0.11)
+    return room(lp(blown(f, 0.11, 0.006, 0.040, air=0.45), 3000), tau=0.015, length=0.05, mix_db=-28, lo=300, hi=3500)
+
+
+# ---------- bank c: Warm ----------
+def c_f1_confirm():                                  # legato slur up a major sixth
+    d = 0.26
+    f = slur(783.99, 1318.51, d, 0.090, 0.010)
+    return room(tri(f, d, detune_cents=12) * env(d, 0.012, 0.080), tau=0.05, length=0.18, mix_db=-18)
+
+def c_f1_cancel():                                   # legato slur down a minor third
+    d = 0.2
+    f = slur(659.26, 554.37, d, 0.070, 0.010)
+    return room(lp(tri(f, d, detune_cents=12) * env(d, 0.010, 0.060), 2000), tau=0.04, length=0.14, mix_db=-20)
+
+def c_f2_confirm():                                  # rubbed glass rising a minor third
+    d = 0.28
+    f = glide(1174.66, 1396.91, d, 0.7)
+    return room(partials(f, d, (1, 2.32, 4.25), (1.0, 0.3, 0.1), (0.080, 0.05, 0.03), 0.025), tau=0.05, length=0.18, mix_db=-17)
+
+def c_f2_cancel():                                   # rubbed glass falling a minor third
+    d = 0.22
+    f = glide(987.77, 830.61, d, 0.7)
+    return room(lp(partials(f, d, (1, 2.32, 4.25), (1.0, 0.25, 0.06), (0.055, 0.035, 0.02), 0.020), 2400),
+                tau=0.04, length=0.14, mix_db=-20)
+
+def c_f3_confirm():                                  # whoosh opening upward
+    d = 0.2
+    x = t(d)
+    fc = 500 * (3000 / 500) ** (x / 0.18)
+    amp = np.sin(np.pi * np.minimum(x / d, 1)) ** 1.2
+    sig = svf_sweep(rng.standard_normal(len(x)), np.minimum(fc, 3000), 1 / 1.6) * amp
+    return room(sig, tau=0.05, length=0.16, mix_db=-18)
+
+def c_f3_cancel():                                   # whoosh closing downward
+    d = 0.16
+    x = t(d)
+    fc = 2000 * (450 / 2000) ** (x / 0.15)
+    amp = np.minimum(x / 0.006, 1.0) * (1 - x / d) ** 1.6
+    sig = svf_sweep(rng.standard_normal(len(x)), np.maximum(fc, 450), 1 / 1.4) * amp
+    return room(lp(sig, 2500), tau=0.04, length=0.12, mix_db=-21)
+
+def c_f4_confirm():                                  # rolled F major, opening
+    d = 0.3
+    buf = np.zeros(int(SR * 0.32))
+    for i, f in enumerate((698.46, 880.0, 1046.5)):
+        di = d - 0.025 * i
+        bright = 0.15 + 0.45 * np.minimum(t(di) / 0.12, 1.0)
+        place(buf, (0.9 - 0.1 * i) * pad([f], di, bright, attack=0.030, tau=0.090), 0.025 * i)
+    return room(buf, tau=0.05, length=0.18, mix_db=-17)
+
+def c_f4_cancel():                                   # open fifth drifting flat, dimming
+    d = 0.22
+    x = t(d)
+    bright = 0.5 * np.exp(-x / 0.05) + 0.05
+    sig = pad([698.46, 1046.5], d, bright, attack=0.020, tau=0.060)
+    drift = 2 ** (-15 / 1200 * x / d)
+    sig = np.interp(np.cumsum(drift) - drift[0], np.arange(len(sig)), sig)   # slow pitch drift down
+    return room(lp(sig, 1800), tau=0.04, length=0.14, mix_db=-21)
+
+def c_f5_confirm():                                  # two padded tocks
+    buf = np.zeros(int(SR * 0.12))
+    for i, f in enumerate((1600.0, 2100.0)):
+        x = t(0.06)
+        ping = np.sin(2 * np.pi * f * x) * np.minimum(x / 0.002, 1) * np.exp(-x / 0.014)
+        ping[:int(0.002 * SR)] += click(2, 600, 2000, 0.5)
+        place(buf, (0.85 + 0.15 * i) * ping, 0.045 * i)
+    return room(buf, tau=0.025, length=0.08, mix_db=-22)
+
+def c_f5_cancel():                                   # one muffled tock
+    buf = np.zeros(int(SR * 0.08))
+    x = t(0.05)
+    ping = np.sin(2 * np.pi * 1100 * x) * np.minimum(x / 0.002, 1) * np.exp(-x / 0.012)
+    ping[:int(0.002 * SR)] += click(2, 500, 1500, 0.5)
+    place(buf, ping, 0.0)
+    return room(lp(buf, 2000), tau=0.02, length=0.06, mix_db=-24)
+
+def c_o1_confirm():                                  # slit drum, up a major third
+    buf = np.zeros(int(SR * 0.34))
+    log = dict(ratios=(1, 2.0, 3.1), amps=(1.0, 0.35, 0.08), taus=(0.090, 0.040, 0.015), click=0.25, click_band=(500, 1500))
+    place(buf, 0.85 * lp(struck(880.0, 0.22, **log), 3000), 0.0)
+    place(buf, 1.00 * lp(struck(1108.73, 0.22, **log), 3000), 0.100)
+    return room(buf, tau=0.05, length=0.16, mix_db=-18, lo=400, hi=4000)
+
+def c_o1_cancel():                                   # slit drum, down a minor third, low cut
+    buf = np.zeros(int(SR * 0.26))
+    log = dict(ratios=(1, 2.0, 3.1), amps=(1.0, 0.3, 0.06), taus=(0.060, 0.025, 0.010), click=0.25, click_band=(500, 1400))
+    place(buf, 1.00 * struck(659.26, 0.16, **log), 0.0)
+    place(buf, 0.75 * struck(554.37, 0.16, **log), 0.085)
+    return room(hp(lp(buf, 2200), 450), tau=0.04, length=0.12, mix_db=-21, lo=450, hi=3000)
+
+def c_o2_confirm():                                  # trickle of three rising drops
+    buf = np.zeros(int(SR * 0.3))
+    for i, f in enumerate((800, 1000, 1250)):
+        b = bubble(f, 0.4, 0.030, 0.1) * np.minimum(t(0.1) / 0.003, 1)
+        place(buf, (0.75 + 0.12 * i) * b, 0.060 * i)
+    return room(buf, tau=0.05, length=0.18, mix_db=-16, lo=500, hi=5000)
+
+def c_o2_cancel():                                   # two sinking drops
+    buf = np.zeros(int(SR * 0.22))
+    for i, f in enumerate((950, 700)):
+        b = bubble(f, -0.3, 0.030, 0.1) * np.minimum(t(0.1) / 0.003, 1)
+        place(buf, (1.0 - 0.25 * i) * b, 0.070 * i)
+    return room(lp(buf, 2500), tau=0.04, length=0.12, mix_db=-20, lo=400, hi=3000)
+
+def c_o3_confirm():                                  # trilled whistle, then a short rise
+    buf = np.zeros(int(SR * 0.3))
+    x = t(0.14)
+    trill = 1 - 0.5 * np.sin(np.pi * 28 * x) ** 2
+    place(buf, chirp(1400, 2100, 0.14, h2=0.06) * trill, 0.0)
+    place(buf, 0.8 * chirp(2000, 2500, 0.07, h2=0.06), 0.150)
+    return room(buf, tau=0.05, length=0.16, mix_db=-16, lo=900, hi=5000)
+
+def c_o3_cancel():                                   # soft falling whistle
+    buf = np.zeros(int(SR * 0.22))
+    place(buf, chirp(2000, 1300, 0.15, h2=0.0), 0.0)
+    return room(lp(buf, 3000), tau=0.04, length=0.12, mix_db=-20, lo=800, hi=3500)
+
+def c_o4_confirm():                                  # soft thumb, up a major third
+    buf = np.zeros(int(SR * 0.34))
+    place(buf, 0.85 * pluck(659.26, 0.22, 0.992, 1200) * np.exp(-t(0.22) / 0.120), 0.0)
+    place(buf, 1.00 * pluck(830.61, 0.22, 0.992, 1300) * np.exp(-t(0.22) / 0.120), 0.090)
+    return room(lp(buf, 3000), tau=0.05, length=0.16, mix_db=-18, lo=300, hi=4000)
+
+def c_o4_cancel():                                   # thumb-muted, down a major third
+    buf = np.zeros(int(SR * 0.24))
+    place(buf, 1.00 * pluck(830.61, 0.12, 0.90, 900), 0.0)
+    place(buf, 0.75 * pluck(659.26, 0.13, 0.90, 800), 0.080)
+    return room(lp(buf, 2000), tau=0.04, length=0.12, mix_db=-21, lo=300, hi=3000)
+
+def c_o5_confirm():                                  # bottle breath sliding up a major third
+    d = 0.28
+    f = slur(880.0, 1108.73, d, 0.120, 0.012)
+    return room(blown(f, d, 0.040, 0.080, air=0.6), tau=0.05, length=0.18, mix_db=-17, lo=400, hi=5000)
+
+def c_o5_cancel():                                   # air-heavy sigh down a minor third
+    d = 0.24
+    f = glide(698.46, 587.33, d, 1.2)
+    return room(lp(blown(f, d, 0.025, 0.120, air=0.9), 2400), tau=0.04, length=0.14, mix_db=-20, lo=300, hi=3000)
+
+
+SLUGS = [("futuristic", 1, "step"), ("futuristic", 2, "glass"), ("futuristic", 3, "sweep"), ("futuristic", 4, "bloom"),
+         ("futuristic", 5, "tick"), ("organic", 1, "wood"), ("organic", 2, "water"), ("organic", 3, "bird"),
+         ("organic", 4, "pluck"), ("organic", 5, "breath")]
+
+def bank_concepts(prefix):
+    g = globals()
+    out = []
+    for taste, num, slug in SLUGS:
+        k = f"{prefix}_{taste[0]}{num}"
+        out.append((taste, num, slug, g[k + "_confirm"], g[k + "_cancel"]))
+    return out
+
+BANKS = {"a": CONCEPTS, "b": bank_concepts("b"), "c": bank_concepts("c")}
+TARGET_MS = 245          # brief: -20 dB within 250 ms
+
 
 def ms20(x):
     e = np.abs(x)
@@ -353,7 +675,7 @@ def ms20(x):
 
 
 def fit(sig, target_ms):
-    """Extra fade so the sound is 20 dB below its peak by target_ms. Bisection on the fade constant."""
+    """Safety net for banks b and c: extra fade so the sound is 20 dB down by target_ms."""
     if ms20(sig) <= target_ms:
         return sig
     x = np.arange(len(sig)) / SR
@@ -368,43 +690,25 @@ def fit(sig, target_ms):
     return sig * np.exp(-np.maximum(x - hold, 0) / lo)
 
 
-def post(sig, role, centroid_a):
-    """Bank-level changes after synthesis: transposition (bright concepts only), low cut."""
-    if K["semi"] and centroid_a > 1200:
-        r = 2 ** (-K["semi"] / 12)                       # more samples at the same rate = lower and longer
-        sig = resample_poly(sig, int(round(400 * r)), 400)
-    if K["hp"]:
-        sig = hp(sig, K["hp"])
-    return sig
-
-
 if __name__ == "__main__":
     import sys
     banks = sys.argv[1:] or list(BANKS)
-    web = os.path.join(HERE, "web16"); os.makedirs(web, exist_ok=True)
+    web = os.path.join(HERE, "web16")
     manifest = []
-    centroid_a = {}
     for bank in banks:
-        K = BANKS[bank]
         rng = np.random.default_rng(7)
         sub = "" if bank == "a" else bank
         for d in (os.path.join(OUT, sub), os.path.join(web, sub)):
             os.makedirs(d, exist_ok=True)
-        for taste, num, slug, fc, fx in CONCEPTS:
+        for taste, num, slug, fc, fx in BANKS[bank]:
             for role, fn, db in (("confirm", fc, CONFIRM_DB), ("cancel", fx, CANCEL_DB)):
                 name = f"{taste}_{num}_{slug}_{role}.wav"
-                if bank == "a":
-                    sig = finish(fn(), db)
-                    centroid_a[name] = stats(sig)["centroid"]
-                else:
-                    raw = finish(post(fn(), role, centroid_a.get(name, 0)), db)
-                    target = K["fit"][0 if role == "confirm" else 1]
-                    aim = target                                 # finish() can lengthen a little: aim lower until it fits
-                    for _ in range(12):
-                        sig = finish(fit(raw, aim), db)
-                        if ms20(sig) <= target:
-                            break
-                        aim -= 8
+                sig = finish(fn(), db)
+                if bank != "a":
+                    fitted = False
+                    aim = TARGET_MS
+                    while ms20(sig) > TARGET_MS and aim > 80:
+                        sig = finish(fit(sig, aim), db); aim -= 8; fitted = True
                 save(os.path.join(OUT, sub, name), sig, 24)
                 save(os.path.join(web, sub, name), sig, 16)
                 s = stats(sig); s.update(file=os.path.join(sub, name), bank=bank, taste=taste, num=num, slug=slug, role=role)
