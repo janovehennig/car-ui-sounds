@@ -82,6 +82,7 @@ body[data-shape="round"] .btns button{border-radius:29px}
 .notes{border-top:1px solid var(--line);padding-top:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 28px;font-size:14.5px;color:var(--muted)}
 .notes h2{font-size:17px;color:var(--ink);margin-bottom:4px}
 .notes p{margin:0}
+.notes ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 </style>
 </head>
 <body data-shape="sharp">
@@ -245,7 +246,10 @@ function renderStatic(){
   $("intro").textContent = cfg.intro || "";
   const dlg = cfg.dialog || {}; $("dlg-q").textContent = dlg.question || "Apply this change?"; $("dlg-b").textContent = dlg.body || ""; setGauge("idle");
   const notes = $("notes"); notes.innerHTML = "";
-  (cfg.notes || []).forEach(n => { const d = el("div"); d.appendChild(el("h2", "", n.title)); d.appendChild(el("p", "", n.text)); notes.appendChild(d); });
+  (cfg.notes || []).forEach(n => { const d = el("div"); d.appendChild(el("h2", "", n.title));
+    if(n.text) d.appendChild(el("p", "", n.text));
+    if(Array.isArray(n.points) && n.points.length){ const ul = el("ul"); n.points.forEach(t => ul.appendChild(el("li", "", t))); d.appendChild(ul); }
+    notes.appendChild(d); });
   notes.hidden = !(cfg.notes || []).length;
 }
 function render(){

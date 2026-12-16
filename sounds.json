@@ -6,16 +6,28 @@
   },
   "notes": [
     {
-      "title": "Shared rules",
-      "text": "Confirm rises or opens. Cancel falls or closes, and is shorter, darker and 2 dB quieter. Nothing is dissonant, so cancel reads as dismissed and never as an error."
+      "title": "Syntax",
+      "points": [
+        "Confirm rises or opens.",
+        "Cancel falls or closes.",
+        "Cancel is never dissonant, so it never reads as an error."
+      ]
     },
     {
-      "title": "How to listen",
-      "text": "Use speakers at a low level. A car at standstill is quiet, so a cue that feels modest here will be clear in the cabin. Phone speakers will thin out the lower organic sounds."
+      "title": "Spectral",
+      "points": [
+        "Most energy sits between 500 Hz and 4 kHz, where the ear is most sensitive.",
+        "Little energy below 500 Hz. Road, tyre and engine noise cover that range while driving.",
+        "Little energy above 4 kHz. It can sound harsh, and many older drivers hear less of it."
+      ]
     },
     {
-      "title": "Technical",
-      "text": "The length shown is the time until the sound has dropped 20 dB below its peak. Length and spectral centre are measured in your browser from the file itself."
+      "title": "Temporal",
+      "points": [
+        "Every sound ends within 300 ms, so it stays tied to the touch and does not pull attention from the road.",
+        "Cancel is shorter than confirm in every pair, so a no is over quickly.",
+        "Short tails keep repeated presses from piling up, which matters for a prompt that appears often."
+      ]
     }
   ],
   "tastes": [
