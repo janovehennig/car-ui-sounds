@@ -166,7 +166,9 @@ function bankList(){
   cfg.tastes.forEach(t => (t.concepts || []).forEach(c => Object.keys(c.banks || {}).forEach(k => { if(/^[a-z]$/.test(k)) set.add(k); })));
   return [...set].sort();
 }
-function soundId(){ return (current + 1) + (DEV ? bank : ""); }
+// Sound ID prefix per taste: its "id_prefix", else the first letter of its label (f1a, o1a ...)
+function prefix(){ const t = cfg.tastes[taste] || {}; return (t.id_prefix || (t.label || "t").trim()[0] || "t").toLowerCase(); }
+function soundId(i = current){ return prefix() + (i + 1) + bank; }
 
 /* ---------- loading and measuring ---------- */
 async function boot(){
@@ -313,7 +315,7 @@ function render(){
   keys.appendChild(document.createTextNode(" bank"));
   const tabs = $("tabs"); tabs.innerHTML = "";
   list.forEach((c, i) => { const tb = el("button", "tab"); tb.type = "button"; tb.setAttribute("role", "tab"); tb.setAttribute("aria-selected", i === current);
-    tb.appendChild(el("span", "num", (i + 1) + (DEV ? bank : ""))); tb.appendChild(el("span", "nm", c.name || "Concept " + (i + 1)));
+    tb.appendChild(el("span", "num", DEV ? soundId(i) : i + 1)); tb.appendChild(el("span", "nm", c.name || "Concept " + (i + 1)));
     tb.addEventListener("click", () => { current = i; render(); }); tabs.appendChild(tb); });
 }
 

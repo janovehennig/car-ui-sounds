@@ -49,6 +49,7 @@ You never need to touch `index.html`.
 | `notes` | top level | no | List of blocks at the foot of the page: `{ "title", "text" }` for a paragraph, `{ "title", "points": [ ... ] }` for bullet points, or both. |
 | `label` | taste | yes | Name on the taste switch. With one taste the switch is hidden. |
 | `icon` | taste | no | Small icon before the label on the taste switch: `"spark"` or `"leaf"`. Left out or unknown, no icon is shown. |
+| `id_prefix` | taste | no | Dev view only. Prefix for sound IDs, for example `"f"`. Default: the first letter of `label`. |
 | `accent` | taste | no | `"cool"`, `"warm"` or a hex colour such as `"#7a4fd0"`. |
 | `shape` | taste | no | `"sharp"` or `"round"` corners on the display dialog. |
 | `name`, `idea` | concept | name: yes | Tab label, and a one-line brief. `idea` is not shown on the page at the moment. |
@@ -115,8 +116,8 @@ not to index it, but that is a request, not access control.
 Add `?dev` to the address (for example `http://localhost:8000/?dev`) to compare banks.
 
 - A bank switch appears under the concept tabs. The keys <kbd>A</kbd>, <kbd>B</kbd>, <kbd>C</kbd> switch banks too.
-- Tabs and "Last played" show sound IDs: concept number plus bank letter, for example `1a` or `3b`.
-  IDs count within a taste, so `1a` is Step under Futuristic and Wood under Organic.
+- Tabs and "Last played" show sound IDs: taste prefix, concept number and bank letter, for example
+  `f1a` (Futuristic, Step, bank a) or `o3b` (Organic, Bird, bank b).
 - Banks come from each concept's `banks` field. Without `?dev`, the page shows and loads only bank `a`.
 - The 40 extra sounds: bank `b` "Tight" (dry, fast, precise) and bank `c` "Warm" (soft, round, wet).
   Each keeps its concept's idea and the shared rules, with a new gesture, source and envelope per sound.
