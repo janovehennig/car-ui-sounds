@@ -793,7 +793,7 @@ CONCEPTS[9] = ("organic", 5, "breath", a_o5_confirm, a_o5_cancel)
 # Futuristic 4 "Bloom", re-voiced in all banks: richer chords than a triad, brighter source,
 # brightness opening further. Confirm rolls the chord upward and opens; cancel rolls a reduced
 # voicing downward and closes. No semitones between voices, so nothing turns dissonant.
-#   a: F add9 (F5 C6 G6 A6)   b: F 6/9 (F5 A5 D6 G6)   c: quartal, stacked fourths (F5 Bb5 Eb6 Ab6)
+#   a: F add9 (F5 C6 G6 A6)   b: F 6/9 (F5 A5 D6 G6)   c: quartal, stacked fourths (D5 G5 C6 F6)
 # =====================================================================
 def bright_voice(f, dur, attack, tau, bright, nharm=14, detune=6.0):
     """Two detuned sawtooth-like voices; `bright` (array) sets how fast the harmonics fall off."""
@@ -819,7 +819,7 @@ def rolled(freqs, d, stagger, attack, tau, b0, b1, b_time, level_step=0.08, lp_h
 CHORDS = {
     "a": ((698.46, 1046.5, 1567.98, 1760.0), (1567.98, 1046.5, 698.46)),     # F add9 / G6 C6 F5
     "b": ((698.46, 880.0, 1174.66, 1567.98), (1174.66, 880.0, 698.46)),      # F 6/9 / D6 A5 F5
-    "c": ((698.46, 932.33, 1244.51, 1661.22), (1244.51, 932.33, 698.46)),    # quartal / Eb6 Bb5 F5
+    "c": ((587.33, 783.99, 1046.5, 1396.91), (1046.5, 783.99, 587.33)),      # quartal D5 G5 C6 F6 / C6 G5 D5
 }
 
 def bloom_confirm(bank):

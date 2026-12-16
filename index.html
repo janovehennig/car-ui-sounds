@@ -38,6 +38,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .head h1{font-size:34px;line-height:1.1}
 .head p{margin:0;color:var(--muted);max-width:68ch}
 .head p:empty{display:none}
+.head .subtitle{font-size:14px;letter-spacing:.02em;margin-top:-2px}
 .keys{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;font-size:16px;color:var(--muted)}
 .keys .label{color:var(--ink);font-weight:600}
 kbd{font:500 15px var(--body);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:2px 8px;background:var(--panel);color:var(--ink)}
@@ -116,7 +117,7 @@ body.locked .bench,body.locked .notes{display:none}
 <div class="wrap">
 
 <header class="head">
-  <div><h1 id="title">Confirm and cancel sound concepts</h1><p id="intro"></p></div>
+  <div><h1 id="title">Confirm and cancel sound concepts</h1><p id="subtitle" class="subtitle"></p><p id="intro"></p></div>
   <div class="lang" id="lang" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="ja" lang="ja">日本語</button></div>
 </header>
 
@@ -415,6 +416,7 @@ function applyTaste(){
 }
 function renderStatic(){
   if(cfg.title){ $("title").textContent = L(cfg.title); document.title = L(cfg.title); }
+  $("subtitle").textContent = L(cfg.subtitle) || "";
   $("intro").textContent = L(cfg.intro) || "";
   const dlg = cfg.dialog || {}; $("dlg-q").textContent = L(dlg.question) || T("apply"); $("dlg-b").textContent = L(dlg.body) || ""; setGauge("idle");
   const notes = $("notes"); notes.innerHTML = "";
